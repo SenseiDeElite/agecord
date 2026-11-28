@@ -63,7 +63,6 @@ esbuild entry.js \
 ```toml
 [profile.release]
 opt-level = 3
-debug = false
 lto = "fat"
 codegen-units = 1
 panic = "abort"
