@@ -1207,6 +1207,8 @@ const setupPassEl = document.getElementById('setup-passphrase');
 // No maxlength: over-limit input is rejected rather than truncated.
 // Not applied to EXISTING passphrases, so older identities/blobs with longer passphrases remain usable.
 const PASSPHRASE_MAX = 128;
+// Minimum for NEW passphrases only; existing passphrases are never checked against it.
+const PASSPHRASE_MIN = 16;
 const strengthBar = document.getElementById('strength-bar');
 const strengthLbl = document.getElementById('strength-label');
 // The visible label updates on every keystroke but is aria-hidden; screen
@@ -1218,7 +1220,7 @@ let _strengthTimer = null;
 function updateStrength() {
   const p = setupPassEl.value;
   let score = 0;
-  if (p.length >= 14) score++;
+  if (p.length >= PASSPHRASE_MIN) score++;
   if (p.length >= 30) score++;
   if (/[A-Z]/.test(p)) score++;
   if (/[a-z]/.test(p)) score++;
@@ -1251,7 +1253,7 @@ function validatePassphrase(p, fieldId) {
   if (p.length > PASSPHRASE_MAX)
     return { fieldId, message: `Passphrase must be at most ${PASSPHRASE_MAX} characters.` };
   const errs = [];
-  if (p.length < 14)           errs.push('at least 14 characters');
+  if (p.length < PASSPHRASE_MIN) errs.push(`at least ${PASSPHRASE_MIN} characters`);
   if (!/[A-Z]/.test(p))        errs.push('an uppercase letter (A–Z)');
   if (!/[a-z]/.test(p))        errs.push('a lowercase letter (a–z)');
   if (!/[0-9]/.test(p))        errs.push('a number (0–9)');
