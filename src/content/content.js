@@ -390,8 +390,7 @@ function getCurrentThreadId() {
 // Extracts the channel ID from a Discord CDN attachment URL.
 // Uses the sender's channel ID embedded in the CDN path for signature context.
 function cdnChannelId(url) {
-  let m;
-  try { m = CDN_ATTACHMENT_PATH_PATTERN.exec(url); } catch { return null; }
+  const m = CDN_ATTACHMENT_PATH_PATTERN.exec(url);   // null (never throws) for unparsable input
   return m ? m.pathname.groups.channelId : null;
 }
 
@@ -1495,8 +1494,7 @@ const NITRO_EMOJI_URL_PATTERN = new URLPattern({
   pathname: '/emojis/:emojiId(\\d+).:ext([a-zA-Z0-9]+)',
 });
 function parseNitroEmojiUrl(url) {
-  let match;
-  try { match = NITRO_EMOJI_URL_PATTERN.exec(url); } catch { return null; }
+  const match = NITRO_EMOJI_URL_PATTERN.exec(url);
   if (!match) return null;
   const { emojiId, ext: rawExt } = match.pathname.groups;
   const ext = rawExt.toLowerCase();
@@ -1538,12 +1536,17 @@ const STICKER_NAME_MAX = 100;
 // Lottie stickers use a different host and a bare URL: no size/name/lossless query, nothing but the id.
 // https://cdn.discordapp.com/stickers/<id>.json
 // The name is not part of the URL, so a parsed Lottie sticker gets a fixed accessible label.
-const LOTTIE_URL_PATTERN = new URLPattern({
+// Every component is pinned (an omitted one is a wildcard), so userinfo, port, query and fragment are rejected.
+const LOTTIE_URL_PATTERN = new URLPattern({     // KEEP IN SYNC (cdn-bridge.js)
   protocol: 'https',
+  username: '',
+  password: '',
   hostname: 'cdn.discordapp.com',
+  port: '',
   pathname: '/stickers/:stickerId(\\d{17,20}).json',
+  search: '',
+  hash: '',
 });
-const LOTTIE_URL_RE = /^https:\/\/cdn\.discordapp\.com\/stickers\/\d{17,20}\.json$/;   // KEEP IN SYNC (cdn-bridge.js)
 const LOTTIE_STICKER_LABEL = 'Sticker';
 
 // Returns { stickerId, ext, decodedName, lottie? } or null. decodedName is never null.
@@ -1553,16 +1556,13 @@ function parseStickerUrl(url) {
 }
 
 function _parseLottieStickerUrl(url) {
-  if (!LOTTIE_URL_RE.test(url)) return null;     // exact canonical shape: also rejects any query/fragment/port/userinfo
-  let match;
-  try { match = LOTTIE_URL_PATTERN.exec(url); } catch { return null; }
+  const match = LOTTIE_URL_PATTERN.exec(url);
   if (!match) return null;
   return { stickerId: match.pathname.groups.stickerId, ext: 'json', decodedName: LOTTIE_STICKER_LABEL, lottie: true };
 }
 
 function _parseImageStickerUrl(url) {
-  let match;
-  try { match = STICKER_URL_PATTERN.exec(url); } catch { return null; }
+  const match = STICKER_URL_PATTERN.exec(url);
   if (!match) return null;
   const { stickerId, ext: rawExt } = match.pathname.groups;
   const ext = rawExt.toLowerCase();
@@ -1977,8 +1977,8 @@ function appendLinkOrText(container, url, text) {
 const SPA_NAV_PATH_PREFIXES = ['/channels/', '/users/'];
 
 function _isSpaNavTarget(url) {
-  let u;
-  try { u = new URL(url, location.href); } catch { return false; }
+  const u = URL.parse(url, location.href);
+  if (!u) return false;
   if (u.protocol !== 'https:') return false;
   if (u.origin !== location.origin) return false;
   return SPA_NAV_PATH_PREFIXES.some(p => u.pathname.startsWith(p));
@@ -1987,7 +1987,8 @@ function _isSpaNavTarget(url) {
 // Updates history and dispatches popstate to trigger Discord's client router.
 // Avoids a full page reload.
 function _navigateInPage(url) {
-  const target = new URL(url, location.href);
+  const target = URL.parse(url, location.href);
+  if (!target) return;
   history.pushState({}, '', target.pathname + target.search + target.hash);
   window.dispatchEvent(new PopStateEvent('popstate', { state: {} }));
 }
@@ -2401,7 +2402,7 @@ function iframePlainFetch(cdnUrl, opts) {
 // Resolves the raw bytes as a transferred ArrayBuffer. The bridge re-validates the URL shape.
 function iframeFetchLottie(cdnUrl) {
   return new Promise((resolve, reject) => {
-    if (!LOTTIE_URL_RE.test(cdnUrl)) { reject(Object.assign(new Error('bad Lottie URL'), { code: 'BAD_REQUEST' })); return; }
+    if (!LOTTIE_URL_PATTERN.test(cdnUrl)) { reject(Object.assign(new Error('bad Lottie URL'), { code: 'BAD_REQUEST' })); return; }
     const requestId = newRequestId();
     withIframe(() => {
       const port = _bridgePort;
@@ -2477,13 +2478,18 @@ function _spawnWorker(pendingMap) {
   const workerUrl = browser.runtime.getURL('content/file-crypto-worker.js');
   // The worker cannot call runtime.getURL itself, and its relative imports would resolve to the
   // real (non-dynamic) extension URL, which is blocked with use_dynamic_url. Pass getURL() URLs in.
+  // The shim below imports the libraries from those URLs and hands the module namespaces to the worker
+  // (self.__AGECORD_LIBS), so file-crypto-worker.js itself never calls import() with a variable.
   const libUrls   = {
     age:  browser.runtime.getURL('lib/age.min.js'),
     sign: browser.runtime.getURL('lib/agecord-sign.min.js'),
     // Loaded lazily by the worker, only when a Lottie sticker is first drawn.
     tlottie: browser.runtime.getURL('lib/tlottie.min.js'),
   };
-  const shimSrc   = `self.__AGECORD_LIB_URLS=${JSON.stringify(libUrls)};import(${JSON.stringify(workerUrl)});`;
+  const shimSrc   =
+    `const u=${JSON.stringify(libUrls)};` +
+    `self.__AGECORD_LIBS={age:await import(u.age),sign:await import(u.sign),loadTlottie:()=>import(u.tlottie)};` +
+    `await import(${JSON.stringify(workerUrl)});`;
   const shimBlob  = new Blob([shimSrc], { type: 'application/javascript' });
   const shimUrl   = URL.createObjectURL(shimBlob);
 
@@ -3371,8 +3377,7 @@ async function requestUnlock() {
 // Strips /threads/THREAD_ID suffix so thread open/close doesn't look like a channel change.
 // Cache entries are keyed by li.id which encodes channel ID, so only SERVER_ID/CHANNEL_ID matters.
 function _navChannelKey(href) {
-  let m;
-  try { m = SERVER_CHANNEL_PATH_PATTERN.exec(href); } catch { return href; }
+  const m = SERVER_CHANNEL_PATH_PATTERN.exec(href);
   return m ? m.pathname.groups.serverId + '/' + m.pathname.groups.channelId : href;
 }
 
