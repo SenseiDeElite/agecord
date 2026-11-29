@@ -1,43 +1,61 @@
 # Usage Guide
 
-This guide covers every screen and action available in the extension popup.
+This guide covers every screen and action available in the extension popup, plus how encryption behaves in Discord.
 
 ## First Time Setup
 
-1. Click the extension icon in your toolbar.
-2. Choose a strong passphrase (at least 20 characters, mixed case, numbers, and symbols).
-3. Click **Generate keypair** to create and locally store your keys.
+1. Click the extension icon in your toolbar. On first run you will see the **Create your keypair** screen.
+2. Choose a passphrase and type it into **Passphrase**, then repeat it in **Confirm passphrase**. A new passphrase must:
+   - be **16 to 128 characters** long,
+   - include an uppercase letter (A–Z), a lowercase letter (a–z), a number (0–9), and a special character (`!@#$%^&*`).
+
+   The strength bar under the fields gives live feedback. The same rules apply every time you set a new passphrase: during setup, when importing a keypair, when choosing an export passphrase, and when changing your passphrase.
+3. Click **Generate keypair** to create and locally store your keys. Keep the window open until it finishes.
 4. Open **My public key** and click **Copy** to share your public key with a contact.
+
+If you already have a keypair from an earlier export, click **Import existing keypair** instead. See [Importing an Existing Keypair](#importing-an-existing-keypair).
 
 ## Unlocking the Extension
 
-If the extension is locked, you will see the **Unlock extension** screen.
+If the extension is locked, you will see the **Unlock Agecord** screen.
 
 1. Enter your current passphrase in the **Passphrase** field.
 2. Click **Unlock** to decrypt your local keypair and contacts for the session.
 
-If you do not remember your passphrase and want to start fresh, click **Set up new keypair instead**. This opens the **Erase everything?** confirmation dialog:
+After **3 consecutive wrong passphrases**, unlocking is disabled for **10 minutes** and a countdown is shown. The lockout survives closing the popup.
+
+If you do not remember your passphrase and want to start fresh, click **Set up new keypair**. This opens the **Erase everything?** confirmation dialog:
 
 - This permanently deletes your keypair and all contacts.
 - Encrypted messages become unreadable forever unless you have a backup.
 - Only proceed if you have forgotten your passphrase.
-- Type `CONFIRM` in the text field, then click **Erase & start over**. Click **Cancel** to back out instead.
+- Type `CONFIRM` in the text field, then click **Erase**. Click **Cancel** to back out instead.
+
+## Importing an Existing Keypair
+
+On the **Create your keypair** screen, click **Import existing keypair**.
+
+1. Paste your **Encrypted private key blob** (see [Export private key](#advanced-options)).
+2. Enter the **Export passphrase** that was used when the blob was created.
+3. Choose a **New passphrase** for this device and repeat it in **Confirm new passphrase**. It must meet the [passphrase rules](#first-time-setup).
+4. Click **Import & unlock**. Keep the window open until it finishes.
 
 ## Main Popup
 
 Once unlocked, the main popup shows:
 
-- **Encryption & Decryption** toggle at the top, which turns the extension's message interception and decryption on or off.
-- A **Contacts** list with a search field and import/export icons.
-- Each contact, group, or server entry displays its name and an **Encrypted** status badge.
-- A **+ Add** button at the bottom to add a new recipient.
-- Toolbar icons in the top right for **My public key** (key icon), **Lock session** (lock icon), and **About** (info icon).
+- A **Lock session** button (lock icon) at the top left, which locks the extension until you enter your passphrase again.
+- **My public key** (key icon) and **About** (info icon) buttons at the top right.
+- An **Encryption** switch, which turns the extension's message encryption and decryption on or off. Beneath it, a status line reads **Armed for N recipients** when on, or **Paused. Messages send as plain text.** when off.
+- A **Search** field to filter your list by name.
+- A **Contacts** list with **Export contacts** and **Import contacts** icons. Each entry shows its name and a subtitle: **Direct message**, **Group** with its member count, or **Server** with its member count.
+- An **Add** button at the bottom to add a new recipient.
 
 ## My Public Key Page
 
 Open this page from the key icon in the main popup.
 
-- **Public key** box displays your full public key, with a **Copy** button to copy it to your clipboard for sharing.
+- **Public key** box displays your full public key, with a **Copy** button to copy it to your clipboard for sharing with contacts.
 - **SHAKE256 fingerprint** shows a 64-byte fingerprint of your public key, broken into groups for easy comparison. Verify a contact's key out-of-band by comparing fingerprints directly with them.
 
 ### Advanced Options
@@ -45,15 +63,18 @@ Open this page from the key icon in the main popup.
 Below the fingerprint, an **Advanced** section provides:
 
 **Change passphrase**
-1. Enter your **Current passphrase**.
-2. Enter a **New passphrase** and repeat it in **Confirm new passphrase**.
-3. Click **Change passphrase**. Your data is re-encrypted with the new passphrase. Click **Cancel** to back out.
+1. Click **Change passphrase**.
+2. Enter your **Current passphrase**.
+3. Enter a **New passphrase** and repeat it in **Confirm new passphrase**. It must meet the [passphrase rules](#first-time-setup) and differ from your current one.
+4. Click **Change passphrase**. Your data is re-encrypted with the new passphrase and you are asked to unlock again. Click **Cancel** to back out.
 
 **Export private key**
-1. Enter your **Unlock passphrase**.
-2. Enter a separate **Export passphrase** and repeat it in **Confirm export passphrase**. The exported blob is encrypted with Argon2id and XChaCha20-Poly1305 using this export passphrase.
-3. Click **Encrypt & show** to reveal the encrypted export blob, or **Cancel** to back out.
-4. Store both the encrypted blob and the export passphrase in a trusted password manager.
+1. Click **Export private key** to open the **Export key** sheet.
+2. Enter your **Unlock passphrase**.
+3. Enter a separate **Export passphrase** and repeat it in **Confirm export passphrase**. It must meet the [passphrase rules](#first-time-setup). The exported blob is encrypted with Argon2id and XChaCha20-Poly1305 using this export passphrase.
+4. Click **Encrypt & show** to reveal the **Encrypted key blob**, or **Cancel** to back out.
+5. Click **Copy & close** to copy the blob, or **Close** / **Done** to dismiss it.
+6. Store both the encrypted blob and the export passphrase in a trusted password manager. Anyone with both can fully restore your keypair.
 
 **Regenerate keypair**
 1. Click **Regenerate keypair**.
@@ -62,64 +83,83 @@ Below the fingerprint, an **Advanced** section provides:
 
 **Clear storage**
 1. Click **Clear storage**.
-2. A confirmation dialog warns that this permanently deletes your keypair and all contacts, and that encrypted messages become unreadable without a backup.
-3. Type `CONFIRM` and click **Erase & start over** to proceed, or **Cancel** to back out.
+2. The **Clear all data?** dialog warns that this permanently deletes your keypair and all contacts, and that encrypted messages become unreadable without a backup.
+3. Type `CONFIRM` and click **Erase** to proceed, or **Cancel** to back out.
 
 ## Adding a Recipient
 
-Click **+ Add** from the main popup to open the **Add** screen. Choose a **Type** from the dropdown: **Contact**, **Group**, or **Server**.
+Click **Add** from the main popup to open the **New entry** screen. Choose a type with the **Contact**, **Group**, or **Server** selector at the top. Click **Save** in the top right when done. IDs must be numeric.
+
+You can store up to 1,000 contacts and 200 servers.
 
 ### Adding a Contact
 
-1. Set **Type** to **Contact**.
-2. Paste the numerical **Channel ID** (found in the Discord URL as `discord.com/channels/@me/CHANNEL_ID`).
+1. Set the type to **Contact**.
+2. Paste the numerical **Channel ID** of your direct message (found in the Discord URL as `discord.com/channels/@me/CHANNEL_ID`).
 3. Enter a **Name** for the contact.
-4. Paste their **Public key**.
+4. Paste their **Public key** (it looks like `age1pq1...;mldsa87:...`).
 5. Click **Save**.
+
+Each contact must have a unique name and public key.
 
 ### Adding a Group
 
-1. Set **Type** to **Group**.
-2. Paste the **Group ID** (found in the Discord URL as `discord.com/channels/@me/CHANNEL_ID`).
+1. Set the type to **Group**.
+2. Paste the **Channel ID** of the group chat (found in the Discord URL as `discord.com/channels/@me/CHANNEL_ID`).
 3. Enter a **Name** for the group.
-4. In the **Select members** panel, use the search field to find existing contacts, then check each contact who should be able to receive encrypted messages in that group.
+4. Under **Members**, click **Select members**. Use the search field to find existing contacts, then check each contact who should be able to read encrypted messages in that group. A group can have up to 10 members.
 5. Click **Done**, then **Save**.
 
 ### Adding a Server
 
-1. Set **Type** to **Server**.
+1. Set the type to **Server**.
 2. Paste the **Server ID** (found in the Discord URL as `discord.com/channels/SERVER_ID/CHANNEL_ID`).
 3. Enter a **Name** for the server.
-4. In the **Select members** panel, use the search field to find existing contacts, then check each contact who should be able to receive encrypted messages in that server.
+4. Under **Members**, click **Select members**. Use the search field to find existing contacts, then check each contact who should be able to read encrypted messages in that server.
 5. Click **Done**, then **Save**.
+
+A server entry applies to every channel in that server. A group or server needs at least one member before it will encrypt anything.
 
 All sides need to have added each other before encrypted messaging works correctly.
 
-## Importing Contacts
+## Importing and Exporting Contacts
 
-1. Open the import icon (upload arrow) from the main popup Contacts section.
-2. On the **Import Contacts** screen, click **Choose file**.
-3. Select your `agecord` contacts JSON export file.
+**Import**
+1. Click the **Import contacts** icon (upload arrow) in the main popup's Contacts section. This opens an **Import contacts** page in a new tab.
+2. Click **Choose file** and select your Agecord contacts JSON export file.
+3. When the import finishes, a dialog reports **Import complete** or **Import failed**. Click **Done**; the extra tab closes.
 
-Use the corresponding export icon (download arrow) in the main popup to export your current contacts to a JSON file.
+Only version 2 exports are accepted. Entries that are invalid, duplicated within the file, or already present in your list are skipped, as are groups and servers whose members cannot be matched to your contacts and anything past the contact or server limits. Your existing entries are never overwritten.
 
-## Managing an Existing Contact
+**Export**
 
-Click a contact entry in the main popup list to open its detail card, which shows:
+Click the **Export contacts** icon (download arrow) to save your current contacts to `agecord_YYYY-MM-DD.json`.
 
-- The contact's name and **SHAKE256 fingerprint**.
-- An **Encrypt to this contact** toggle, to enable or disable encryption for that specific recipient without toggling global encryption.
-- **Edit contact** to open the **Edit Contact** screen, where you can update the **Channel ID**, **Contact name**, and **Public key**, then click **Save changes**.
-- **Delete contact** to open a confirmation dialog. Confirm by clicking **Delete**, or click **Cancel** to back out. Deleting removes the contact's name and public key permanently.
-- **Close** to return to the main popup without making changes.
+## Managing an Existing Entry
+
+Click an entry in the main popup list to open its detail card.
+
+**Contacts** show the name, **Direct message**, and the contact's **SHAKE256 fingerprint**. **Groups** and **servers** show their name, member count, and the **Channel ID** or **Server ID**.
+
+Every card has:
+
+- An **Encrypt to this contact** toggle (**Encrypt in this group** or **Encrypt in this server** for those types), to enable or disable encryption for that specific recipient without turning off global encryption.
+- **Edit contact** (or **Edit group** / **Edit server**). The edit screen lets you update the ID, name, and, for contacts, the **Public key**; for groups and servers you can also change the members. Click **Save** to keep your changes.
+- **Delete contact** (or **Delete group** / **Delete server**), which opens a **Delete recipient?** confirmation. Click **Delete** to confirm, or **Cancel** to back out. Deleting removes the entry permanently.
+- A close button to return to the main popup without making changes.
 
 ## Sending Messages
 
-1. Make sure the recipient, group, or server has been added and encryption is enabled for them.
-2. Type your message in Discord as normal and press **Enter**. The extension intercepts and encrypts the message before sending.
-3. Press **Enter** again to confirm sending.
+1. Make sure the **Encryption** switch is on, the extension is unlocked, and the recipient, group, or server has been added with its toggle enabled.
+2. Type your message in Discord as normal and press **Enter**. The extension intercepts the key press, encrypts and signs the message, and attaches it to your Discord message as an `.age` file. The text box is cleared.
+3. Press **Enter** again to confirm sending, as Discord would for any attachment.
 
 Encrypted messages are sent as `.age` file attachments in Discord.
+
+- Messages longer than 4,000 characters are sent in full as an encrypted file attachment instead of being cut short.
+- Files you attach to a message in an encrypted channel are encrypted too, up to just under 1 GiB per file.
+
+If encryption is off, the extension is locked, or the channel has no enabled entry with recipients, messages are sent as normal **plain text**. Check the status line under the **Encryption** switch if you are unsure.
 
 ### Forum posts and new threads are not encrypted
 
@@ -127,11 +167,11 @@ A forum post or a new thread does not have a channel yet, so there is nothing to
 
 ## Receiving Messages
 
-Received encrypted messages are automatically decrypted and shown inline in Discord with a lock badge, provided the sender has been added as a contact with a matching public key.
+Received encrypted messages are automatically decrypted and shown inline in Discord with a lock badge, provided the sender has been added as a contact with a matching public key. While the extension is locked or the **Encryption** switch is off, encrypted messages are shown as placeholders instead.
 
 ## Toggling Encryption
 
-Use the **Encryption & Decryption** switch at the top of the main popup to enable or disable the extension's interception and decryption behavior globally without affecting your stored keys or contacts.
+Use the **Encryption** switch at the top of the main popup to enable or disable the extension's encryption and decryption globally without affecting your stored keys or contacts.
 
 ## About Page
 
@@ -139,5 +179,6 @@ Open the About page from the info icon in the main popup. It displays:
 
 - The extension name and current version.
 - A **Source code** link to the GitHub repository.
-- The **License** (GNU General Public License v3.0).
-- A link to **Notices**, covering third-party attributions.
+- The **GNU GPL v3.0** license.
+- A **Third-party notices** link, covering third-party attributions.
+- A reminder that Agecord is not affiliated with Discord Inc. and is a research project to be used at your own risk.
