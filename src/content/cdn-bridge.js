@@ -143,11 +143,20 @@ async function fetchFull(cdnUrl, req) {
 // Public, unencrypted animation data served by Discord's own CDN. Only this exact URL shape is
 // fetched, rebuilt by content.js from a validated sticker id; this is not a general-purpose fetch.
 // No size cap: the URL is only ever Discord's own CDN, and the id rides in a size-limited encrypted message.
-// KEEP IN SYNC (content.js LOTTIE_URL_RE).
-const LOTTIE_URL_RE = /^https:\/\/cdn\.discordapp\.com\/stickers\/\d{17,20}\.json$/;
+// Every component is pinned (an omitted one is a wildcard). KEEP IN SYNC (content.js LOTTIE_URL_PATTERN).
+const LOTTIE_URL_PATTERN = new URLPattern({
+  protocol: 'https',
+  username: '',
+  password: '',
+  hostname: 'cdn.discordapp.com',
+  port: '',
+  pathname: '/stickers/:stickerId(\\d{17,20}).json',
+  search: '',
+  hash: '',
+});
 
 async function fetchLottie(cdnUrl) {
-  if (!LOTTIE_URL_RE.test(cdnUrl)) throw fail('BAD_REQUEST', 'not a Lottie sticker URL');
+  if (!LOTTIE_URL_PATTERN.test(cdnUrl)) throw fail('BAD_REQUEST', 'not a Lottie sticker URL');
   let resp, buffer;
   try {
     resp = await fetch(cdnUrl, { cache: 'no-store', credentials: 'omit' });
