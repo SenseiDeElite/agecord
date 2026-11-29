@@ -66,6 +66,7 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "abort"
+debuginfo = 0
 ```
 
 3. Build:
