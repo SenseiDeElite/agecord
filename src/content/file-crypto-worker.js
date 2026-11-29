@@ -19,10 +19,11 @@
 
 'use strict';
 
-const { age: ageUrl, sign: signUrl, tlottie: tlottieUrl } = self.__AGECORD_LIB_URLS;
-const { Encrypter, Decrypter } = await import(ageUrl);
-const { init, ml_dsa87_sign, ml_dsa87_verify, ml_dsa87_verifying_key_from_seed } =
-  await import(signUrl);
+// The Blob shim in content.js (_spawnWorker) imports the libraries from getURL() URLs, which keeps
+// them use_dynamic_url friendly, and exposes the module namespaces here. No import() lives in this file.
+const { age, sign, loadTlottie: importTlottie } = self.__AGECORD_LIBS;
+const { Encrypter, Decrypter } = age;
+const { init, ml_dsa87_sign, ml_dsa87_verify, ml_dsa87_verifying_key_from_seed } = sign;
 
 await init();
 
@@ -50,8 +51,8 @@ const _lottie = new Map();            // handle -> { inst, width, height, frameC
 let _lottieNextHandle = 1;
 
 function loadTlottie() {
-  if (typeof tlottieUrl !== 'string') return Promise.reject(new Error('tlottie library URL missing'));
-  _tlPromise ??= import(tlottieUrl)
+  if (typeof importTlottie !== 'function') return Promise.reject(new Error('tlottie library loader missing'));
+  _tlPromise ??= importTlottie()
     .then(({ init }) => init())
     .then((tl) => (_tl = tl))
     .catch((e) => { _tlPromise = null; throw e; });
