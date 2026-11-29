@@ -1800,10 +1800,8 @@ function inferFromTab(pattern, groupName) {
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     const url = tabs[0]?.url;
     if (!url) return null;
-    // exec() throws on URLs it can't parse at all (e.g. "about:blank");
-    // treat that the same as a non-match.
-    let m;
-    try { m = pattern.exec(url); } catch { return null; }
+    // exec() returns null (never throws) for URLs it can't match or parse (e.g. "about:blank").
+    const m = pattern.exec(url);
     return m ? m.pathname.groups[groupName] : null;
   };
 }
