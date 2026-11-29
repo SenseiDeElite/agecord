@@ -373,9 +373,14 @@ const POPUP_URL = browser.runtime.getURL('popup/popup.html');
 const DISCORD_ORIGIN = 'https://discord.com';
 
 // Exact page match, ignoring query/hash. popup/import-helper.html is excluded.
-const isPopup = (sender) =>
-  // Standard: RFC 3986 §3.3, a path ends at the first "?" or "#"
-  typeof sender?.url === 'string' && sender.url.split(/[?#]/)[0] === POPUP_URL;
+// Compared via href rather than origin: moz-/chrome-extension: origins are opaque per the URL Standard.
+const isPopup = (sender) => {
+  const u = URL.parse(sender?.url ?? '');
+  if (!u) return false;
+  u.search = '';
+  u.hash = '';
+  return u.href === POPUP_URL;
+};
 
 // Top-frame content script on discord.com. Check sender.origin
 // instead of the path: Discord is a SPA and routes can change
