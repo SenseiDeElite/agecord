@@ -179,8 +179,7 @@ function _releaseEntry(attachId) {
 // Cleanup only removes the slot if this task still owns it, preventing stale tasks
 // from deleting a replacement entry after a wipe.
 function _beginTask(attachId) {
-  let settle;
-  const promise = new Promise(res => { settle = res; });
+  const { promise, resolve: settle } = Promise.withResolvers();
   _inFlight.set(attachId, promise);
   return () => {
     settle();
@@ -218,18 +217,30 @@ function _wipeAttachmentState({ includeCache = true, workers = null } = {}) {
 // Gate decrypt operations with canDecrypt().
 let _session = null;
 
-// Bumped on state changes to invalidate stale async work.
-// Kept outside _session so it advances independently.
-let _generation = 0;
+// Current decrypt epoch, independent of _session. Async work captures its signal,
+// awaits, then aborts if that captured signal changed. State changes abort the
+// current epoch and install a fresh one via _bumpEpoch.
+// Always check the captured signal; never _decryptEpoch.signal.aborted, which
+// refers to the current epoch after an await.
+let _decryptEpoch = new AbortController();
+
+// Fresh controller FIRST, then abort the old one, so abort listeners that read
+// _decryptEpoch see the new epoch. abort() runs listeners synchronously, so they
+// must stay tiny, DOM-only and must not re-enter session/wipe/render code.
+function _bumpEpoch() {
+  const old = _decryptEpoch;
+  _decryptEpoch = new AbortController();
+  old.abort();
+}
 
 // Atomically replaces the session; callers must provide all fields.
 // Never spread the prior session: zeroization would erase the shared mldsaSeedBytes.
 // CONTACTS_UPDATED mutates contacts, contactsLoaded, and selfRecipient in place
-// without incrementing _generation.
+// without bumping the epoch.
 function _setSession(fields) {
   _session?.mldsaSeedBytes?.fill(0); // wipe any superseded key material
   _session = { ...fields };
-  _generation++;
+  _bumpEpoch();
   return _session;
 }
 
@@ -238,7 +249,7 @@ function _setSession(fields) {
 function _clearSession() {
   _session?.mldsaSeedBytes?.fill(0);
   _session = null;
-  _generation++;
+  _bumpEpoch();
 }
 
 // The one place that defines "ready to attempt a decrypt." Requires both key
@@ -274,8 +285,8 @@ function _signalContextInvalidated() {
   if (_contextInvalidated) return;
   _contextInvalidated = true;
 
-  // Bump _generation so in-flight async tasks silently no-op.
-  _generation++;
+  // Bump the epoch so in-flight async tasks silently no-op.
+  _bumpEpoch();
 
   try { _msgObserver?.disconnect();  _msgObserver  = null; } catch {}
   try { _msgObserver2?.disconnect(); _msgObserver2 = null; } catch {}
@@ -2481,14 +2492,13 @@ function _spawnWorker(pendingMap) {
   // The shim below imports the libraries from those URLs and hands the module namespaces to the worker
   // (self.__AGECORD_LIBS), so file-crypto-worker.js itself never calls import() with a variable.
   const libUrls   = {
-    age:  browser.runtime.getURL('lib/age.min.js'),
-    sign: browser.runtime.getURL('lib/agecord-sign.min.js'),
+    message: browser.runtime.getURL('lib/agecord-message.min.js'),
     // Loaded lazily by the worker, only when a Lottie sticker is first drawn.
     tlottie: browser.runtime.getURL('lib/tlottie.min.js'),
   };
   const shimSrc   =
     `const u=${JSON.stringify(libUrls)};` +
-    `self.__AGECORD_LIBS={age:await import(u.age),sign:await import(u.sign),loadTlottie:()=>import(u.tlottie)};` +
+    `self.__AGECORD_LIBS={message:await import(u.message),loadTlottie:()=>import(u.tlottie)};` +
     `await import(${JSON.stringify(workerUrl)});`;
   const shimBlob  = new Blob([shimSrc], { type: 'application/javascript' });
   const shimUrl   = URL.createObjectURL(shimBlob);
@@ -3311,7 +3321,7 @@ function listenForMessages() {
       // Applied synchronously: there is no await between reading the
       // message and publishing it, so an older update cannot overwrite newer data.
       _globalOn = msg.globalOn !== false;
-      // Update session contacts without bumping _generation.
+      // Update session contacts without bumping the epoch (a contact edit must not cancel in-flight decrypts).
       // No-op while locked.
       if (_session) {
         if (_isPlainObject(msg.contacts)) _session.contacts = msg.contacts;
@@ -3323,7 +3333,7 @@ function listenForMessages() {
       if (canDecrypt()) relayInterceptorState(true);
       else if (_globalOn !== prevOn) relayInterceptorState(!!_session?.mldsaSeedBytes);
       if (!_globalOn && prevOn) {
-        _generation++;
+        _bumpEpoch();
         _wipeAttachmentState({ workers: 'terminate' });
         showAllPlaceholders('disabled');
       } else if (_globalOn) {
@@ -3358,9 +3368,9 @@ function listenForMessages() {
 const BOOT_UNLOCK_WAIT_MS = 8_000;
 let _bootUnlock = Promise.resolve();
 function _awaitBootUnlock() {
-  let t;
-  return Promise.race([_bootUnlock, new Promise(r => { t = setTimeout(r, BOOT_UNLOCK_WAIT_MS); })])
-    .finally(() => clearTimeout(t));
+  const { promise: cap, resolve } = Promise.withResolvers();
+  const t = setTimeout(resolve, BOOT_UNLOCK_WAIT_MS);
+  return Promise.race([_bootUnlock, cap]).finally(() => clearTimeout(t));
 }
 
 async function requestUnlock() {
@@ -3397,7 +3407,7 @@ function startNavObserver() {
 
     // Cancels previous-channel media work and invalidates stale results.
     // Prevents old ops from updating the current channel.
-    _generation++;
+    _bumpEpoch();
 
     // li.id encodes channel ID, so a real channel change invalidates
     // _processedIds/_decryptedCache too; a same-channel nav (e.g. thread
@@ -3660,9 +3670,12 @@ function isForwardedAttachment(root) {
 // ─── Large-file confirmation prompt ──────────────────────────────────────────
 
 // Replaces the existing [data-agecord-msg] spinner with a compact tonal card.
-// Resolves true when the user clicks "Decrypt anyway", or false if
-// _generation changes (RELOCK / disable) while the prompt is visible.
-function showLargeFilePrompt(liElement, spinnerWrapper, originalName, byteLength, capturedGen) {
+// Resolves true when the user clicks "Decrypt anyway", or false if the epoch
+// signal aborts (RELOCK / disable / navigation) while the prompt is visible.
+function showLargeFilePrompt(liElement, spinnerWrapper, originalName, byteLength, epoch) {
+  // Listeners never fire on an already-aborted signal, so handle it up front.
+  if (epoch.aborted) { spinnerWrapper?.remove(); return Promise.resolve(false); }
+
   // Always shown in MiB (we divide by 1024*1024); only invoked for files > LARGE_FILE_THRESHOLD.
   const sizeMib = (byteLength / (1024 * 1024)).toFixed(1);
   const thresholdMib = LARGE_FILE_THRESHOLD / (1024 * 1024);
@@ -3700,27 +3713,20 @@ function showLargeFilePrompt(liElement, spinnerWrapper, originalName, byteLength
 
   wrapper.append(header, warn);
 
-  // Return a Promise that resolves true on click, false on generation change.
+  // Return a Promise that resolves true on click, false on epoch abort.
   return new Promise((resolve) => {
+    // Cancels stale prompts when session state changes.
+    // Normal rendering restores the correct badge state.
+    const onAbort = () => { wrapper.remove(); resolve(false); };
     btn.addEventListener('click', () => {
+      epoch.removeEventListener('abort', onAbort);
       // Clear the prompt content — renderDecryptedMessage(null) will re-insert
       // the spinner into this same wrapper node immediately after we return.
       wrapper.replaceChildren();
       wrapper.className = 'agc agc-msg';
       resolve(true);
     }, { once: true });
-
-    // Cancels stale prompts when session state changes.
-    // Normal rendering restores the correct badge state.
-    const poll = setInterval(() => {
-      if (_generation !== capturedGen) {
-        clearInterval(poll);
-        wrapper.remove();
-        resolve(false);
-      }
-    }, 500);
-
-    btn.addEventListener('click', () => clearInterval(poll), { once: true });
+    epoch.addEventListener('abort', onAbort, { once: true });
   });
 }
 
@@ -3821,11 +3827,9 @@ async function _processEncryptedTextMessage(liElement, fileCard, cdnUrl, origina
   liElement.querySelectorAll('[data-agecord-msg]:not([data-agecord-msg-slot])')
     .forEach(el => { _discardMsgWrapper(el); });
 
-  const capturedGeneration = _generation;
+  const epoch = _decryptEpoch.signal;
 
   try {
-    if (_generation !== capturedGeneration) return;
-
     // ── Fetch CDN bytes ────────────────────────────────────────────────
 
     // Identity was fetched at UNLOCK and cached in the file crypto workers.
@@ -3839,7 +3843,7 @@ async function _processEncryptedTextMessage(liElement, fileCard, cdnUrl, origina
         allowedHints: buildCandidateKeysB64(pre.active.entry),
       }));
     }
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
 
     // Capture AFTER the awaits — session/contacts are now stable.
     const precheck = checkDecryptPreconditions();
@@ -3884,7 +3888,7 @@ async function _processEncryptedTextMessage(liElement, fileCard, cdnUrl, origina
     const prefix = buildSigPrefix(entry, msgCdnChannelId);
     const candidateKeysB64 = buildCandidateKeysB64(entry);
 
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
 
     // ── Fused verify + decrypt + decompress in the Worker ────────────
 
@@ -3895,9 +3899,9 @@ async function _processEncryptedTextMessage(liElement, fileCard, cdnUrl, origina
       fileBuffer, prefix, candidateKeysB64, SIG_VERSION_LEN
     );
     // Checked again after the worker await — a RELOCK/UNLOCK during the
-    // worker run bumps _generation; writing stale plaintext into the new
+    // worker run aborts the epoch; writing stale plaintext into the new
     // session's cache would be a cross-session leak.
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
 
     if (!workerResult.sigValid) {
       renderDecryptedMessage(liElement, _sigFailureStatus(workerResult), attachId, mosaicItem ?? fileCard);
@@ -3924,9 +3928,9 @@ async function _processEncryptedTextMessage(liElement, fileCard, cdnUrl, origina
     _decryptedCache.set(attachId, plaintext);
 
   } catch (e) {
-    // A generation change means showAllPlaceholders already wrote the
+    // An epoch abort means showAllPlaceholders already wrote the
     // correct status — don't overwrite it with "Couldn't decrypt."
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
     // Checks extension state before showing decrypt errors.
     // Avoids masking context invalidation as a decryption failure.
     if (!isContextValid()) return;
@@ -3956,9 +3960,9 @@ async function _processEncryptedTextMessage(liElement, fileCard, cdnUrl, origina
 async function _processEncryptedMediaAttachment(liElement, fileCard, cdnUrl, originalName, previousRoot) {
   // ── All other .age files — media/download attachments ────────────────────────
 
-  // Capture generation now — RELOCK or globalOn→false bumps it synchronously,
+  // Capture the epoch signal now — RELOCK or globalOn→false aborts it synchronously,
   // preventing a stale result from re-inserting media after disable/lock.
-  const capturedGeneration = _generation;
+  const epoch = _decryptEpoch.signal;
   const attachId = _attachId(liElement, cdnUrl);
 
   // ── Media cache-hit: already decrypted, wrapper still in DOM — skip entirely ──
@@ -4013,26 +4017,26 @@ async function _processEncryptedMediaAttachment(liElement, fileCard, cdnUrl, ori
     if (pre.ready) {
       const allowedHints = buildCandidateKeysB64(pre.active.entry);
       const probe = await iframePlainFetch(cdnUrl, { mode: 'probe', maxBytes: MEDIA_MAX_CIPHERTEXT_BYTES, allowedHints });
-      if (_generation !== capturedGeneration) return;
+      if (epoch.aborted) return;
       const totalBytes = probe.totalBytes;
 
       // Capture the spinner wrapper so showLargeFilePrompt can mutate it in-place.
       const spinnerWrapper = liElement.querySelector('[data-agecord-msg]:not([data-agecord-msg-slot])');
       if (totalBytes > LARGE_FILE_THRESHOLD) {
         const confirmed = await showLargeFilePrompt(
-          liElement, spinnerWrapper, originalName, totalBytes, capturedGeneration
+          liElement, spinnerWrapper, originalName, totalBytes, epoch
         );
-        if (!confirmed || _generation !== capturedGeneration) return;
+        if (!confirmed || epoch.aborted) return;
         // Re-insert the spinner — prompt cleared the wrapper on resolve.
         renderDecryptedMessage(liElement, null, undefined, _earlyMosaicItem ?? fileCard);
       }
-      if (_generation !== capturedGeneration) return;
+      if (epoch.aborted) return;
 
       ({ buffer: fileBuffer } = await iframePlainFetch(cdnUrl, {
         mode: 'full', maxBytes: Math.min(MEDIA_MAX_CIPHERTEXT_BYTES, totalBytes),
         expectedTotal: totalBytes, allowedHints,
       }));
-      if (_generation !== capturedGeneration) return;
+      if (epoch.aborted) return;
     }
 
     // ── Identity + entry check — required for sig prefix and candidate key list ──
@@ -4058,7 +4062,7 @@ async function _processEncryptedMediaAttachment(liElement, fileCard, cdnUrl, ori
     // Alias _earlyMosaicItem for consistent naming in the rest of this function.
     const _attMosaicItem = _earlyMosaicItem;
 
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
 
     // ── Build sig prefix and candidate key list ───────────────────────────────
 
@@ -4069,7 +4073,7 @@ async function _processEncryptedMediaAttachment(liElement, fileCard, cdnUrl, ori
     const prefix = buildSigPrefix(entry, msgCdnChannelId);
     const candidateKeysB64 = buildCandidateKeysB64(entry);
 
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
 
     // ── Fused verify + decrypt in the Worker ──────────────────────────────────
 
@@ -4080,8 +4084,8 @@ async function _processEncryptedMediaAttachment(liElement, fileCard, cdnUrl, ori
       fileBuffer, prefix, candidateKeysB64, SIG_VERSION_LEN
     );
     if (workerResult.buffer) plainBytes = new Uint8Array(workerResult.buffer);
-    // RELOCK/UNLOCK during the worker run bumps _generation.
-    if (_generation !== capturedGeneration) return;
+    // RELOCK/UNLOCK during the worker run aborts the epoch.
+    if (epoch.aborted) return;
 
     if (!workerResult.sigValid) {
       liElement.querySelectorAll('[data-agecord-msg]:not([data-agecord-msg-slot])')
@@ -4115,7 +4119,7 @@ async function _processEncryptedMediaAttachment(liElement, fileCard, cdnUrl, ori
     _decryptedCache.set(attachId, { url, type, originalName });
 
   } catch (e) {
-    if (_generation !== capturedGeneration) return;
+    if (epoch.aborted) return;
     if (!isContextValid()) return;
     // Transport/size refusals are handled outcomes (shown as a status), not extension errors.
     if (_transportFailureStatus(e)) console.info('[agecord] attachment not decrypted:', e?.code ?? e?.message);
