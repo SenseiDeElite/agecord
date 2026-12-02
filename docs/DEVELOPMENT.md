@@ -4,45 +4,18 @@
 
 **Build environment:** [Arch Linux x86-64](https://archlinux.org/)
 
-**Toolchain**: [npm v12.2.3](https://github.com/npm/cli/releases/tag/v12.2.3), [esbuild v0.28.2](https://github.com/evanw/esbuild/releases/tag/v0.28.2), [wasm-pack v0.15.1](https://github.com/wasm-bindgen/wasm-pack/releases/tag/v0.15.1), [rust 1.100.0](https://github.com/rust-lang/rust/releases/tag/1.100.0) (including rust-wasm target), [wasm-bindgen 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/releases/tag/0.2.130), [binaryen 130](https://github.com/WebAssembly/binaryen/releases/tag/version_130) and [LLVM 23.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.5).
+**Toolchain**: [esbuild v0.28.2](https://github.com/evanw/esbuild/releases/tag/v0.28.2), [wasm-pack v0.15.1](https://github.com/wasm-bindgen/wasm-pack/releases/tag/v0.15.1), [rust 1.100.1](https://github.com/rust-lang/rust/releases/tag/1.100.1) (including rust-wasm target), [wasm-bindgen 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/releases/tag/0.2.130), [binaryen 130](https://github.com/WebAssembly/binaryen/releases/tag/version_130) and [LLVM 23.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.5).
 
 To reproduce the [libraries](https://github.com/SenseiDeElite/agecord/tree/main/src/lib), follow the steps below.
 
-[**typage**](https://github.com/FiloSottile/typage)
-
-*"A TypeScript implementation of the age file encryption format, available as an npm package or as a bundled .js file."*
-
-- Download [typage v0.3.1 source code](https://github.com/FiloSottile/typage/releases/tag/v0.3.1).
-- Upon unpacking it, create a `entry.js` inside the extracted folder containing the following:
-  
-```js
-export { Encrypter, Decrypter, generateHybridIdentity, identityToRecipient } from 'age-encryption';
-```
-  
-- Make sure npm is installed, then run:
-
-```sh
-npm ci --ignore-scripts && npm run build
-```
-
-- For bundling, use esbuild:
-  
-```sh
-esbuild entry.js \
-      --bundle \
-      --format=esm \
-      --minify \
-      --charset=utf8 \
-      --tree-shaking=true \
-      --outfile=age.min.js
-```
-  
-[**Agecord-Wasm**](https://github.com/SenseiDeElite/agecord/tree/main/wasm)
+**[agecord](https://github.com/SenseiDeElite/agecord/tree/main/wasm) (crate)**
 
 *"WebAssembly Agecord protocol"*
 
-- Our project provides the [`agecord`](https://github.com/SenseiDeElite/agecord/tree/main/wasm) crate, a WebAssembly wrapper around RustCrypto implementations of [Argon2id](https://github.com/RustCrypto/password-hashes/tree/master/argon2), [XChaCha20Poly1305](https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305), [SHAKE256](https://github.com/RustCrypto/XOFs/tree/master/shake), and [ML-DSA-87](https://github.com/RustCrypto/signatures/tree/master/ml-dsa), built by compiling native Rust code to WebAssembly.
-- Every exported function sits behind its own Cargo feature (the export name with `_` written as `-`), and nothing is enabled by default. Rather than shipping one module with everything in it, each part of the extension gets its own WASM module containing only the functions it imports.
+- Our project provides the [`agecord`](https://github.com/SenseiDeElite/agecord/tree/main/wasm) crate, a wrapper around the Rust implementations of [`age`](https://github.com/str4d/rage) (post-quantum recipients only), [Argon2id](https://github.com/RustCrypto/password-hashes/tree/master/argon2), [XChaCha20Poly1305](https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305), [SHAKE256](https://github.com/RustCrypto/XOFs/tree/master/shake), and [ML-DSA-87](https://github.com/RustCrypto/signatures/tree/master/ml-dsa), built by compiling native Rust code to WebAssembly.
+- Two WASM modules are built from the crate, one per group of functions. Each module contains everything its group needs once, so nothing is duplicated within it and each part of the extension loads only what it uses:
+  - [`message`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib/agecord-message.min.js): age (post-quantum), ML-DSA-87 and SHAKE256. Used by the popup and the file worker, which need age and ML-DSA together.
+  - [`vault`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib/agecord-vault.min.js): Argon2id and XChaCha20-Poly1305. Used by the vault worker and the background service worker.
 
 - From [tools](https://github.com/SenseiDeElite/agecord/tree/main/tools), run:
 
@@ -50,7 +23,7 @@ esbuild entry.js \
 ./build-wasm.sh
 ```
 
-  To build a single library, name it (e.g. `./build-wasm.sh sign`). For each library the script compiles the crate, generates the entry file and bundles it into [`lib/`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
+  The script compiles the crate once per feature, generates each entry file and bundles it into [lib/](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
 
 [**tlottie**](https://github.com/dkaraush/tlottie)
 
@@ -114,7 +87,7 @@ esbuild entry.js \
       --outfile=tlottie.min.js
 ```
 
-After finishing, move `age.min.js` and `tlottie.min.js` to [lib/](https://github.com/SenseiDeElite/agecord/tree/main/src/lib). The `agecord-*.min.js` libraries are written there directly by the build script below.
+After finishing, move `tlottie.min.js` to [lib/](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
 
 ### Packaging
 
