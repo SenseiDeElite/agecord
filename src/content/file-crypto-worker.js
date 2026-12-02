@@ -21,9 +21,11 @@
 
 // The Blob shim in content.js (_spawnWorker) imports the libraries from getURL() URLs, which keeps
 // them use_dynamic_url friendly, and exposes the module namespaces here. No import() lives in this file.
-const { age, sign, loadTlottie: importTlottie } = self.__AGECORD_LIBS;
-const { Encrypter, Decrypter } = age;
-const { init, ml_dsa87_sign, ml_dsa87_verify, ml_dsa87_verifying_key_from_seed } = sign;
+const { message, loadTlottie: importTlottie } = self.__AGECORD_LIBS;
+const {
+  init, age_pq_encrypt, AgePqDecryptor,
+  ml_dsa87_sign, ml_dsa87_verify, ml_dsa87_verifying_key_from_seed,
+} = message;
 
 await init();
 
@@ -210,9 +212,9 @@ function decodePubKey(b64) {
   return key;
 }
 
-// Cached decryption identity.
-// Set on UNLOCK, cleared on RELOCK.
-// Avoids resending on verify/decrypt paths.
+// Cached decryption identity: an AgePqDecryptor that lives inside WASM memory.
+// Set on UNLOCK, freed (key material zeroed) and cleared on RELOCK.
+// Avoids resending or re-parsing the identity on verify/decrypt paths.
 let _cachedDecrypter = null;
 
 // Bumped on RELOCK so in-flight verifyAndDecrypt() / encrypt calls can detect stale work.
@@ -308,14 +310,13 @@ async function verifyAndDecrypt({ fileBuffer, candidateKeysB64,
 
   // ── age-decrypt ─────────────────────────────────────────────────────────────
 
-  // ageBytes is a live view into fileBuffer, which is fully owned inside the
-  // Worker (transferred in, not neutered here). No copy needed.
-
-  // Signature is verified, so a no matching recipient failure means this message targets other recipients.
-  // age exposes this as a plain Error; match its text only, falling back if wording changes.
+  // ageBytes is a live view into the worker-owned fileBuffer; no copy is needed.
+  // A verified signature plus "no matching recipient" means the message targets
+  // other recipients. WASM throws that fixed text for this case; other failures
+  // are real errors. The synchronous call prevents RELOCK from freeing the decryptor.
   let plainBytes;
   try {
-    plainBytes = await _cachedDecrypter.decrypt(ageBytes, 'uint8array');
+    plainBytes = _cachedDecrypter.decrypt(ageBytes);
   } catch (e) {
     if (/no identity matched/i.test(e?.message ?? '')) return { sigValid: true, reason: 'not-recipient' };
     throw e;
@@ -347,8 +348,7 @@ self.onmessage = async ({ data }) => {
         if (!(mldsaSeed instanceof Uint8Array) || mldsaSeed.length !== 32 ||
             mldsaSeed.byteOffset !== 0 || mldsaSeed.buffer.byteLength !== 32)
           throw new Error('UNLOCK: mldsaSeed must be an exclusive 32-byte Uint8Array');
-        dec = new Decrypter();
-        dec.addIdentity(identityLine);
+        dec = new AgePqDecryptor(identityLine);
       } catch (e) {
         if (mldsaSeed instanceof Uint8Array) mldsaSeed.fill(0);
         throw e;
@@ -356,12 +356,14 @@ self.onmessage = async ({ data }) => {
       _signSeed?.fill(0);
       _signSeed = mldsaSeed;
       _signKeyVerifiedB64 = null;
+      _cachedDecrypter?.free();
       _cachedDecrypter = dec;
       return;
     }
 
     if (op === 'RELOCK') {
       _lockEpoch++;
+      _cachedDecrypter?.free();
       _cachedDecrypter = null;
       // Match the decrypter's lifecycle: drop cached sender keys too, so a
       // long-lived worker doesn't accumulate every correspondent's pubkey
@@ -421,9 +423,9 @@ self.onmessage = async ({ data }) => {
         if (!_signSeed) throw new Error('NOT_UNLOCKED');
 
         myEpoch = _lockEpoch;
-        const enc = new Encrypter();
-        for (const recipient of recipients) enc.addRecipient(recipient);
-        encBytes = await enc.encrypt(plainBytes);
+        if (!recipients.every(r => typeof r === 'string'))
+          throw new Error(`${op}: recipients must be strings`);
+        encBytes = age_pq_encrypt(recipients, plainBytes);
       } finally {
         if (plainBytes) plainBytes.fill(0);
       }
