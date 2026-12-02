@@ -23,7 +23,7 @@ To reproduce the [libraries](https://github.com/SenseiDeElite/agecord/tree/main/
 ./build-wasm.sh
 ```
 
-  The script compiles the crate once per feature, generates each entry file and bundles it into [lib/](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
+  The script compiles the crate once per feature, generates each entry file and bundles it into `lib/`.
 
 [**tlottie**](https://github.com/dkaraush/tlottie)
 
@@ -91,7 +91,7 @@ After finishing, move `tlottie.min.js` to [lib/](https://github.com/SenseiDeElit
 
 ### Packaging
 
-Packaging is handled by [`build.sh`](https://github.com/SenseiDeElite/agecord/blob/main/tools/build.sh):
+Packaging is handled by [`build.sh`](https://github.com/SenseiDeElite/agecord/blob/main/tools/build.sh). From [tools](https://github.com/SenseiDeElite/agecord/tree/main/tools), run:
 
 ```sh
 ./build.sh chromium
