@@ -12,12 +12,12 @@ To reproduce the [libraries](https://github.com/SenseiDeElite/agecord/tree/main/
 
 *"WebAssembly Agecord protocol"*
 
-- Our project provides the [`agecord`](https://github.com/SenseiDeElite/agecord/tree/main/wasm) crate, a wrapper around the Rust implementations of [`age`](https://github.com/str4d/rage) (post-quantum recipients only), [Argon2id](https://github.com/RustCrypto/password-hashes/tree/master/argon2), [XChaCha20Poly1305](https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305), [SHAKE256](https://github.com/RustCrypto/XOFs/tree/master/shake), and [ML-DSA-87](https://github.com/RustCrypto/signatures/tree/master/ml-dsa), built by compiling native Rust code to WebAssembly.
+- Our project provides the [`agecord`](https://github.com/SenseiDeElite/agecord/tree/main/wasm) crate, a wrapper around the Rust implementations of [age](https://github.com/str4d/rage) (post-quantum recipients only), [Argon2id](https://github.com/RustCrypto/password-hashes/tree/master/argon2), [XChaCha20Poly1305](https://github.com/RustCrypto/AEADs/tree/master/chacha20poly1305), [SHAKE256](https://github.com/RustCrypto/XOFs/tree/master/shake), and [ML-DSA-87](https://github.com/RustCrypto/signatures/tree/master/ml-dsa), built by compiling native Rust code to WebAssembly.
 - Two WASM modules are built from the crate, one per group of functions. Each module contains everything its group needs once, so nothing is duplicated within it and each part of the extension loads only what it uses:
   - [`message`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib/agecord-message.min.js): age (post-quantum), ML-DSA-87 and SHAKE256. Used by the popup and the file worker, which need age and ML-DSA together.
   - [`vault`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib/agecord-vault.min.js): Argon2id and XChaCha20-Poly1305. Used by the vault worker and the background service worker.
 
-- From [tools](https://github.com/SenseiDeElite/agecord/tree/main/tools), run:
+- From [`tools`](https://github.com/SenseiDeElite/agecord/tree/main/tools), run:
 
 ```sh
 ./build-wasm.sh
@@ -87,11 +87,11 @@ esbuild entry.js \
       --outfile=tlottie.min.js
 ```
 
-After finishing, move `tlottie.min.js` to [lib/](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
+After finishing, move `tlottie.min.js` to [`lib/`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
 
 ### Packaging
 
-Packaging is handled by [`build.sh`](https://github.com/SenseiDeElite/agecord/blob/main/tools/build.sh). From [tools](https://github.com/SenseiDeElite/agecord/tree/main/tools), run:
+Packaging is handled by [`build.sh`](https://github.com/SenseiDeElite/agecord/blob/main/tools/build.sh). From [`tools`](https://github.com/SenseiDeElite/agecord/tree/main/tools), run:
 
 ```sh
 ./build.sh chromium
@@ -101,7 +101,7 @@ Packaging is handled by [`build.sh`](https://github.com/SenseiDeElite/agecord/bl
 
 ### Third-Party Notices
 
-From [wasm/](https://github.com/SenseiDeElite/agecord/tree/main/wasm), generate an intermediary file with [cargo-about](https://github.com/EmbarkStudios/cargo-about):
+From [`wasm/`](https://github.com/SenseiDeElite/agecord/tree/main/wasm), generate an intermediary file with [cargo-about](https://github.com/EmbarkStudios/cargo-about):
 ```sh
 cargo about generate --all-features --locked --format json -o about.json
 ```
