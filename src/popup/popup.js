@@ -20,13 +20,15 @@
 
 'use strict';
 
-import { Encrypter, generateHybridIdentity, identityToRecipient } from '../lib/age.min.js';
 import {
   init as _rustcryptoInit,
+  age_pq_generate_identity,
+  age_pq_identity_to_recipient,
+  age_pq_validate_recipient,
   ml_dsa87_keygen,
   ml_dsa87_verifying_key_from_seed,
   shake256,
-} from '../lib/agecord-identity.min.js';
+} from '../lib/agecord-message.min.js';
 
 // Callers await cryptoReady before using the WASM-backed functions above.
 const cryptoReady = _rustcryptoInit();
@@ -1067,24 +1069,30 @@ async function showLockScreen() {
 }
 
 async function recordFailedAttempt() {
-  // Read-then-write atomically within the popup's single JS thread.
-  const { unlockAttempts } = await readLockout();
-  const newCount = unlockAttempts + 1;
-  if (newCount >= LOCKOUT_MAX_ATTEMPTS) {
-    // Trigger a flat 10-minute lockout and reset the attempt counter so the
-    // next session after the lockout starts fresh (no exponential escalation).
-    const lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
-    await store.set({ unlockAttempts: 0, unlockLockedUntil: lockedUntil });
-    setLockdownUI(lockedUntil);
-  } else {
-    await store.set({ unlockAttempts: newCount, unlockLockedUntil: 0 });
-    const remaining = LOCKOUT_MAX_ATTEMPTS - newCount;
-    // A rejected entry: mark the passphrase field, fill its slot, focus it.
-    showFieldError({
-      fieldId: 'passphrase-input',
-      message: `Wrong passphrase. ${remaining} attempt${remaining !== 1 ? 's' : ''} remaining before lockout.`,
-    });
-  }
+  // Serialize the read-modify-write with a Web Lock: awaits occur between
+  // readLockout() and store.set(), and each browser-window popup runs separately.
+  // The lock is extension-origin scoped and auto-releases if a popup dies.
+  // UX rate limiter only; not a security boundary.
+  const run = async () => {
+    const { unlockAttempts } = await readLockout();
+    const newCount = unlockAttempts + 1;
+    if (newCount >= LOCKOUT_MAX_ATTEMPTS) {
+      // Trigger a flat 10-minute lockout and reset the attempt counter so the
+      // next session after the lockout starts fresh (no exponential escalation).
+      const lockedUntil = Date.now() + LOCKOUT_DURATION_MS;
+      await store.set({ unlockAttempts: 0, unlockLockedUntil: lockedUntil });
+      setLockdownUI(lockedUntil);
+    } else {
+      await store.set({ unlockAttempts: newCount, unlockLockedUntil: 0 });
+      const remaining = LOCKOUT_MAX_ATTEMPTS - newCount;
+      // A rejected entry: mark the passphrase field, fill its slot, focus it.
+      showFieldError({
+        fieldId: 'passphrase-input',
+        message: `Wrong passphrase. ${remaining} attempt${remaining !== 1 ? 's' : ''} remaining before lockout.`,
+      });
+    }
+  };
+  return navigator.locks.request('agecord-unlock-attempts', run);
 }
 
 async function clearFailedAttempts() {
@@ -1149,8 +1157,7 @@ async function doUnlock() {
     }
 
     const identityLines = identity.split('\n');
-    if (!identityLines[0].startsWith('AGE-SECRET-KEY-1') &&
-        !identityLines[0].startsWith('AGE-SECRET-KEY-PQ-1')) {
+    if (!identityLines[0].startsWith('AGE-SECRET-KEY-PQ-1')) {
       _decryptFailed = true;
       throw new Error('Decrypted data is not a valid age identity.');
     }
@@ -1296,8 +1303,8 @@ document.getElementById('form-setup').addEventListener('submit', async e => {
 
   try {
     await assertNoExistingIdentity();
-    const identity  = await generateHybridIdentity();
-    const recipient = await identityToRecipient(identity);
+    const identity  = age_pq_generate_identity();
+    const recipient = age_pq_identity_to_recipient(identity);
 
     // Generate ML-DSA-87 keypair for message authentication.
     // Store only the 32-byte seed; derive verifying key on unlock.
@@ -1453,15 +1460,20 @@ document.getElementById('form-import').addEventListener('submit', async e => {
     }
 
     const lines = identityBlob.split('\n');
-    if (!lines[0].startsWith('AGE-SECRET-KEY-1') && !lines[0].startsWith('AGE-SECRET-KEY-PQ-1'))
+    if (!lines[0].startsWith('AGE-SECRET-KEY-PQ-1'))
       throw fieldError('import-blob',
-        'Decrypted content is not a valid age identity (expected AGE-SECRET-KEY-PQ-1…).');
+        'Decrypted content is not a valid age identity (expected AGE-SECRET-KEY-PQ-1...).');
     if (!lines[1]?.startsWith('mldsa87seed:'))
       throw fieldError('import-blob',
-        'Decrypted identity is missing an ML-DSA-87 seed (expected mldsa87seed:…).');
+        'Decrypted identity is missing an ML-DSA-87 seed (expected mldsa87seed:...).');
 
     const identity  = lines[0];
-    const recipient = await identityToRecipient(identity);
+    let recipient;
+    try { recipient = age_pq_identity_to_recipient(identity); }
+    catch {
+      throw fieldError('import-blob',
+        'Decrypted content is not a valid age identity (expected AGE-SECRET-KEY-PQ-1…).');
+    }
 
     // Re-derive the ML-DSA-87 verifying key from the stored seed.
     const fullRecipient = recipient + ';mldsa87:' + mldsaPubB64FromSeedLine(lines[1]);
@@ -1576,7 +1588,7 @@ function validateRecipient(recipient, fieldId) {
 }
 
 // Structural checks first, then typo-detection checks.
-// typage decodes and verifies the Bech32 age checksum; the ML-DSA half has no checksum,
+// The age crate decodes and verifies the Bech32 age checksum; the ML-DSA half has no checksum,
 // so only its exact length is validated. Used for add, edit, and import.
 function validateRecipientDeep(recipient, fieldId) {
   const err = message => ({ fieldId, message });
@@ -1587,7 +1599,7 @@ function validateRecipientDeep(recipient, fieldId) {
   if (parts.length !== 2 || !parts[1].startsWith('mldsa87:'))
     return err('Public key must be age1pq1…;mldsa87:… with exactly one ";" separator.');
   try {
-    new Encrypter().addRecipient(parts[0]);
+    age_pq_validate_recipient(parts[0]);
   } catch {
     return err('The age1pq1… part is not a valid key (checksum or length mismatch) — check that it was copied correctly.');
   }
@@ -3056,7 +3068,7 @@ async function deriveSelfRecipient(identityBlob) {
   await cryptoReady;
   const lines = identityBlob.split('\n');
   if (!lines[1]?.startsWith('mldsa87seed:')) throw new Error('Identity has no ML-DSA-87 seed.');
-  const agecordRecipient = await identityToRecipient(lines[0]);
+  const agecordRecipient = age_pq_identity_to_recipient(lines[0]);
   return agecordRecipient + ';mldsa87:' + mldsaPubB64FromSeedLine(lines[1]);
 }
 
@@ -3064,9 +3076,7 @@ async function keyFingerprint(recipient) {
   if (!recipient) return '(no key)';
   try {
     const bytes = shake256(new TextEncoder().encode(recipient), 64);
-    let hex = '';
-    for (const b of bytes) hex += b.toString(16).padStart(2, '0');
-    return hex.toUpperCase().match(/.{4}/g).join(' ');
+    return bytes.toHex().toUpperCase().match(/.{4}/g).join(' ');
   } catch {
     return recipient.slice(0, 16) + '…' + recipient.slice(-12);
   }
