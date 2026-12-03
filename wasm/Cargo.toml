@@ -15,28 +15,24 @@ wasm-bindgen       = "0.2.130"
 getrandom          = { version = "0.4.3", features = ["wasm_js"] }
 zeroize            = "1.9.2"
 
-# Algorithm crates are optional: each is compiled in only when a feature that
+# Algorithm crates are optional: each is compiled in only when the feature group that
 # needs it is enabled (see [features]).
-chacha20poly1305   = { version = "0.11.0", features = ["getrandom", "zeroize"], optional = true }
-shake              = { version = "0.1.0", features = ["zeroize"], optional = true }
-argon2             = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"], optional = true }
-ml-dsa             = { version = "0.1.2", default-features = false, features = ["alloc", "getrandom", "rand_core", "zeroize"], optional = true }
 
-# One feature per exported function: enabling a feature adds exactly one export
-# (the feature name with '-' replaced by '_'). tools/build-wasm.sh builds one
-# WASM module per extension component, each with only the functions it imports.
+# `message`: the Rust age implementation (post-quantum recipients), plus ML-DSA-87 and SHAKE256.
+age                = { version = "0.13.0", default-features = false, optional = true }
+ml-dsa             = { version = "0.1.2", default-features = false, features = ["alloc", "getrandom", "rand_core", "zeroize"], optional = true }
+shake              = { version = "0.1.0", features = ["zeroize"], optional = true }
+
+# `vault`: Argon2id and XChaCha20-Poly1305.
+chacha20poly1305   = { version = "0.11.0", features = ["getrandom", "zeroize"], optional = true }
+argon2             = { version = "0.6.0", default-features = false, features = ["alloc", "zeroize"], optional = true }
+
+# One feature per extension module.
 # Nothing is enabled by default, and building with no feature is a compile error.
 [features]
 default = []
-
-xchacha20poly1305-encrypt        = ["dep:chacha20poly1305"]
-xchacha20poly1305-decrypt        = ["dep:chacha20poly1305"]
-shake256                         = ["dep:shake"]
-argon2id                         = ["dep:argon2"]
-ml-dsa87-keygen                  = ["dep:ml-dsa"]
-ml-dsa87-sign                    = ["dep:ml-dsa"]
-ml-dsa87-verify                  = ["dep:ml-dsa"]
-ml-dsa87-verifying-key-from-seed = ["dep:ml-dsa"]
+message = ["dep:age", "dep:ml-dsa", "dep:shake"]
+vault   = ["dep:chacha20poly1305", "dep:argon2"]
 
 [profile.release]
 opt-level = 3
