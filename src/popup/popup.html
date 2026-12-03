@@ -5,16 +5,18 @@
 
 <!DOCTYPE html>
 <html lang="en" class="popup">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <title>Agecord</title>
-  <link rel="stylesheet" href="popup.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
+    <title>Agecord</title>
+    <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
 
-  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="seal-rim" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/>
@@ -99,140 +101,142 @@
     </defs>
   </svg>
 
-  <div class="app" id="app">
+    <div class="app" id="app">
 
-    <main id="screen-lock" class="screen screen-center" hidden>
-      <div class="hero">
-        <span class="seal seal-xl" aria-hidden="true">
+        <main id="screen-lock" class="screen screen-center" hidden>
+            <div class="hero">
+                <span class="seal seal-xl" aria-hidden="true">
           <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
           <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
           <svg class="ic glyph g-open"><use href="#i-lock-open"/></svg>
         </span>
-        <h1>Unlock Agecord</h1>
-        <p>Enter your passphrase to unlock encryption for this session.</p>
-      </div>
+                <h1>Unlock Agecord</h1>
+                <p>Enter your passphrase to unlock encryption for this session.</p>
+            </div>
 
-      <form id="form-lock">
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="passphrase-input">Passphrase</label>
-            <input id="passphrase-input" class="field-input" aria-describedby="passphrase-input-error" aria-required="true" type="password" placeholder="Type current passphrase" autocomplete="current-password">
-            <div id="passphrase-input-error" class="field-error"></div>
-          </div>
-        </div>
-        <div id="unlock-error" class="form-error" role="alert"></div>
-        <div id="unlock-countdown" class="countdown" role="timer"></div>
+            <form id="form-lock">
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="passphrase-input">Passphrase</label>
+                        <input id="passphrase-input" class="field-input" aria-describedby="passphrase-input-error" aria-required="true" type="password" placeholder="Type current passphrase" autocomplete="current-password">
+                        <div id="passphrase-input-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div id="unlock-error" class="form-error" role="alert"></div>
+                <div id="unlock-countdown" class="countdown" role="timer"></div>
 
-        <button id="btn-unlock" type="submit" class="btn btn-block">Unlock</button>
-        <div class="link-row">
-          <button id="btn-goto-setup" type="button" class="btn btn-text">Set up new keypair</button>
-        </div>
-      </form>
-    </main>
+                <button id="btn-unlock" type="submit" class="btn btn-block">Unlock</button>
+                <div class="link-row">
+                    <button id="btn-goto-setup" type="button" class="btn btn-text">Set up new keypair</button>
+                </div>
+            </form>
+        </main>
 
-    <main id="screen-setup" class="screen screen-center" hidden>
-      <div class="hero">
-        <span class="seal seal-lg" aria-hidden="true">
+        <main id="screen-setup" class="screen screen-center" hidden>
+            <div class="hero">
+                <span class="seal seal-lg" aria-hidden="true">
           <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
           <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
           <svg class="ic glyph g-open"><use href="#i-lock-open"/></svg>
         </span>
-        <h1>Create your keypair</h1>
-        <p>One-time setup. Your passphrase protects your keys on this device.</p>
-      </div>
+                <h1>Create your keypair</h1>
+                <p>One-time setup. Your passphrase protects your keys on this device.</p>
+            </div>
 
-      <form id="form-setup">
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="setup-passphrase">Passphrase</label>
-            <input id="setup-passphrase" class="field-input" aria-describedby="setup-passphrase-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
-            <div id="setup-passphrase-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="setup-passphrase2">Confirm passphrase</label>
-            <input id="setup-passphrase2" class="field-input" aria-describedby="setup-passphrase2-error" aria-required="true" type="password" placeholder="Repeat passphrase" autocomplete="new-password">
-            <div id="setup-passphrase2-error" class="field-error"></div>
-          </div>
-        </div>
-        <div class="strength" aria-hidden="true"><div class="strength-fill" id="strength-bar"></div></div>
-        <span class="strength-label" id="strength-label" aria-hidden="true"></span>
-        <span id="strength-status" class="sr-only" role="status"></span>
-        <div id="setup-error" class="form-error" role="alert"></div>
+            <form id="form-setup">
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="setup-passphrase">Passphrase</label>
+                        <input id="setup-passphrase" class="field-input" aria-describedby="setup-passphrase-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
+                        <div id="setup-passphrase-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="setup-passphrase2">Confirm passphrase</label>
+                        <input id="setup-passphrase2" class="field-input" aria-describedby="setup-passphrase2-error" aria-required="true" type="password" placeholder="Repeat passphrase" autocomplete="new-password">
+                        <div id="setup-passphrase2-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div class="strength" aria-hidden="true">
+                    <div class="strength-fill" id="strength-bar"></div>
+                </div>
+                <span class="strength-label" id="strength-label" aria-hidden="true"></span>
+                <span id="strength-status" class="sr-only" role="status"></span>
+                <div id="setup-error" class="form-error" role="alert"></div>
 
-        <div id="setup-actions" class="setup-actions">
-          <button type="submit" class="btn btn-block">Generate keypair</button>
-          <button id="btn-show-import" type="button" class="btn btn-tonal btn-block">Import existing keypair</button>
-          <div class="spinner-wrap" aria-hidden="true">
-            <div class="spinner" aria-hidden="true"></div><span>Generating keypair... do not close this window.</span>
-          </div>
-        </div>
-        <div id="setup-status" class="sr-only" role="status"></div>
-      </form>
-    </main>
+                <div id="setup-actions" class="setup-actions">
+                    <button type="submit" class="btn btn-block">Generate keypair</button>
+                    <button id="btn-show-import" type="button" class="btn btn-tonal btn-block">Import existing keypair</button>
+                    <div class="spinner-wrap" aria-hidden="true">
+                        <div class="spinner" aria-hidden="true"></div><span>Generating keypair... do not close this window.</span>
+                    </div>
+                </div>
+                <div id="setup-status" class="sr-only" role="status"></div>
+            </form>
+        </main>
 
-    <main id="screen-import" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-import" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">Import keypair</h1>
-        <span></span>
-      </header>
+        <main id="screen-import" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-import" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">Import keypair</h1>
+                <span></span>
+            </header>
 
-      <form id="form-import">
-        <p class="note">Import an existing keypair, then choose a new passphrase to protect it on this device.</p>
-        <div class="sect">Private key</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="import-blob">Encrypted private key blob</label>
-            <textarea id="import-blob" class="field-input" aria-describedby="import-blob-error" aria-required="true" rows="4" placeholder="Paste private key" autocomplete="off" spellcheck="false"></textarea>
-            <div id="import-blob-error" class="field-error"></div>
-          </div>
-        </div>
+            <form id="form-import">
+                <p class="note">Import an existing keypair, then choose a new passphrase to protect it on this device.</p>
+                <div class="sect">Private key</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="import-blob">Encrypted private key blob</label>
+                        <textarea id="import-blob" class="field-input" aria-describedby="import-blob-error" aria-required="true" rows="4" placeholder="Paste private key" autocomplete="off" spellcheck="false"></textarea>
+                        <div id="import-blob-error" class="field-error"></div>
+                    </div>
+                </div>
 
-        <div class="sect">Passphrases</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="import-export-passphrase">Export passphrase</label>
-            <input id="import-export-passphrase" class="field-input" aria-describedby="import-export-passphrase-error" aria-required="true" type="password" placeholder="Type export passphrase" autocomplete="current-password">
-            <div id="import-export-passphrase-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="import-passphrase">New passphrase</label>
-            <input id="import-passphrase" class="field-input" aria-describedby="import-passphrase-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
-            <div id="import-passphrase-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="import-passphrase2">Confirm new passphrase</label>
-            <input id="import-passphrase2" class="field-input" aria-describedby="import-passphrase2-error" aria-required="true" type="password" placeholder="Repeat passphrase" autocomplete="new-password">
-            <div id="import-passphrase2-error" class="field-error"></div>
-          </div>
-        </div>
-        <div id="import-error" class="form-error" role="alert"></div>
+                <div class="sect">Passphrases</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="import-export-passphrase">Export passphrase</label>
+                        <input id="import-export-passphrase" class="field-input" aria-describedby="import-export-passphrase-error" aria-required="true" type="password" placeholder="Type export passphrase" autocomplete="current-password">
+                        <div id="import-export-passphrase-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="import-passphrase">New passphrase</label>
+                        <input id="import-passphrase" class="field-input" aria-describedby="import-passphrase-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
+                        <div id="import-passphrase-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="import-passphrase2">Confirm new passphrase</label>
+                        <input id="import-passphrase2" class="field-input" aria-describedby="import-passphrase2-error" aria-required="true" type="password" placeholder="Repeat passphrase" autocomplete="new-password">
+                        <div id="import-passphrase2-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div id="import-error" class="form-error" role="alert"></div>
 
-        <button id="btn-import" type="submit" class="btn btn-block">Import &amp; unlock</button>
-        <div id="import-status" class="sr-only" role="status"></div>
-        <div id="import-spinner" class="spinner-wrap" hidden>
-          <div class="spinner" aria-hidden="true"></div><span>Importing... do not close this window.</span>
-        </div>
-      </form>
-    </main>
+                <button id="btn-import" type="submit" class="btn btn-block">Import &amp; unlock</button>
+                <div id="import-status" class="sr-only" role="status"></div>
+                <div id="import-spinner" class="spinner-wrap" hidden>
+                    <div class="spinner" aria-hidden="true"></div><span>Importing... do not close this window.</span>
+                </div>
+            </form>
+        </main>
 
-    <main id="screen-main" class="screen screen-main" hidden>
-      <header class="navbar">
-        <button id="btn-lock" class="glass glass-btn" title="Lock session" aria-label="Lock session" type="button"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></button>
-        <span></span>
-        <div class="glass glass-group">
-          <button id="btn-my-key" class="glass-btn" title="My public key" aria-label="My public key" type="button"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button>
-          <button id="btn-about" class="glass-btn" title="About" aria-label="About" type="button"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button>
-        </div>
-        <span class="nav-mini" aria-hidden="true">Agecord</span>
-      </header>
+        <main id="screen-main" class="screen screen-main" hidden>
+            <header class="navbar">
+                <button id="btn-lock" class="glass glass-btn" title="Lock session" aria-label="Lock session" type="button"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></button>
+                <span></span>
+                <div class="glass glass-group">
+                    <button id="btn-my-key" class="glass-btn" title="My public key" aria-label="My public key" type="button"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></button>
+                    <button id="btn-about" class="glass-btn" title="About" aria-label="About" type="button"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button>
+                </div>
+                <span class="nav-mini" aria-hidden="true">Agecord</span>
+            </header>
 
-      <div class="main-scroll">
-        <div class="pane pane-head">
-        <h1 class="title-xl">Agecord</h1>
+            <div class="main-scroll">
+                <div class="pane pane-head">
+                    <h1 class="title-xl">Agecord</h1>
 
-        <section class="master">
-          <span class="seal master-seal" aria-hidden="true">
+                    <section class="master">
+                        <span class="seal master-seal" aria-hidden="true">
             <svg class="master-seal-svg" id="master-seal" viewBox="1.5 1.5 97 97" aria-hidden="true" focusable="false">
               <defs>
                 <linearGradient id="ms-sheen" x1=".2" y1="0" x2=".7" y2="1">
@@ -278,612 +282,621 @@
               </g>
             </svg>
           </span>
-          <span class="row-main">
+                        <span class="row-main">
             <span class="master-title" id="global-toggle-label">Encryption</span>
-            <span class="master-sub" id="master-sub"></span>
-          </span>
-          <label class="switch">
+                        <span class="master-sub" id="master-sub"></span>
+                        </span>
+                        <label class="switch">
             <input id="global-toggle" type="checkbox" role="switch" aria-labelledby="global-toggle-label" aria-describedby="master-sub">
             <span class="track"><span class="thumb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></span>
           </label>
-        </section>
+                    </section>
 
-        <div class="search">
-          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="contacts-search" type="search" placeholder="Search" aria-label="Search contacts" autocomplete="off">
-        </div>
+                    <div class="search">
+                        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input id="contacts-search" type="search" placeholder="Search" aria-label="Search contacts" autocomplete="off">
+                    </div>
 
-        </div>
+                </div>
 
-        <div class="pane pane-list">
-        <div class="sect">
-          <span>Contacts</span>
-          <span class="sect-actions">
+                <div class="pane pane-list">
+                    <div class="sect">
+                        <span>Contacts</span>
+                        <span class="sect-actions">
             <button id="btn-export-contacts" class="icon-btn" title="Export contacts" aria-label="Export contacts" type="button"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></button>
             <button id="btn-import-contacts" class="icon-btn" title="Import contacts" aria-label="Import contacts" type="button"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg></button>
           </span>
-        </div>
+                    </div>
 
-        <div id="contacts-list" class="tiles"></div>
+                    <div id="contacts-list" class="tiles"></div>
 
-        <div id="no-contacts" class="empty" hidden>
-          <span class="seal seal-sm" aria-hidden="true">
+                    <div id="no-contacts" class="empty" hidden>
+                        <span class="seal seal-sm" aria-hidden="true">
             <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
             <svg class="ic glyph g-closed"><use href="#i-tray"/></svg>
           </span>
-          <strong id="no-contacts-title">No contacts yet</strong>
-          <span id="no-contacts-msg">Add a new entry to start encrypting.</span>
-        </div>
-        </div>
-      </div>
+                        <strong id="no-contacts-title">No contacts yet</strong>
+                        <span id="no-contacts-msg">Add a new entry to start encrypting.</span>
+                    </div>
+                </div>
+            </div>
 
-      <div class="dock" aria-hidden="true"></div>
-      <button id="btn-add-contact" class="btn fab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add</button>
-    </main>
+            <div class="dock" aria-hidden="true"></div>
+            <button id="btn-add-contact" class="btn fab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add</button>
+        </main>
 
-    <main id="screen-add-contact" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-add" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">New entry</h1>
-        <button id="btn-save-contact" class="glass glass-pill" type="button">Save</button>
-      </header>
+        <main id="screen-add-contact" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-add" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">New entry</h1>
+                <button id="btn-save-contact" class="glass glass-pill" type="button">Save</button>
+            </header>
 
-      <div class="segmented" role="radiogroup" aria-label="Entry type" id="add-type">
-        <input type="radio" name="add-type" id="add-type-contact" value="contact" checked><label for="add-type-contact">Contact</label>
-        <input type="radio" name="add-type" id="add-type-group" value="group"><label for="add-type-group">Group</label>
-        <input type="radio" name="add-type" id="add-type-server" value="server"><label for="add-type-server">Server</label>
-        <span class="thumb" aria-hidden="true"></span>
-      </div>
+            <div class="segmented" role="radiogroup" aria-label="Entry type" id="add-type">
+                <input type="radio" name="add-type" id="add-type-contact" value="contact" checked><label for="add-type-contact">Contact</label>
+                <input type="radio" name="add-type" id="add-type-group" value="group"><label for="add-type-group">Group</label>
+                <input type="radio" name="add-type" id="add-type-server" value="server"><label for="add-type-server">Server</label>
+                <span class="thumb" aria-hidden="true"></span>
+            </div>
 
-      <div id="add-fields-contact">
-        <div class="sect">Details</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="contact-channel-id">Channel ID</label>
-            <input id="contact-channel-id" class="field-input mono" aria-describedby="contact-channel-id-error hint-contact-channel" aria-required="true" type="text" placeholder="Paste channel ID" inputmode="numeric" autocomplete="off" spellcheck="false">
-            <div id="contact-channel-id-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="contact-username">Name</label>
-            <input id="contact-username" class="field-input" aria-describedby="contact-username-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. George">
-            <div id="contact-username-error" class="field-error"></div>
-          </div>
-        </div>
-        <div class="foot" id="hint-contact-channel">discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
-        <div class="sect">Recipient</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="contact-key">Public key</label>
-            <textarea id="contact-key" class="field-input" aria-describedby="contact-key-error" aria-required="true" autocomplete="off" spellcheck="false" rows="4" placeholder="age1pq1...;mldsa87:..."></textarea>
-            <div id="contact-key-error" class="field-error"></div>
-          </div>
-        </div>
-      </div>
+            <div id="add-fields-contact">
+                <div class="sect">Details</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="contact-channel-id">Channel ID</label>
+                        <input id="contact-channel-id" class="field-input mono" aria-describedby="contact-channel-id-error hint-contact-channel" aria-required="true" type="text" placeholder="Paste channel ID" inputmode="numeric" autocomplete="off" spellcheck="false">
+                        <div id="contact-channel-id-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="contact-username">Name</label>
+                        <input id="contact-username" class="field-input" aria-describedby="contact-username-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. George">
+                        <div id="contact-username-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div class="foot" id="hint-contact-channel">discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
+                <div class="sect">Recipient</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="contact-key">Public key</label>
+                        <textarea id="contact-key" class="field-input" aria-describedby="contact-key-error" aria-required="true" autocomplete="off" spellcheck="false" rows="4" placeholder="age1pq1...;mldsa87:..."></textarea>
+                        <div id="contact-key-error" class="field-error"></div>
+                    </div>
+                </div>
+            </div>
 
-      <div id="add-fields-group" hidden>
-        <div class="sect">Details</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="group-channel-id">Channel ID</label>
-            <input id="group-channel-id" class="field-input mono" aria-describedby="group-channel-id-error hint-group-channel" aria-required="true" type="text" placeholder="Paste channel ID" inputmode="numeric" autocomplete="off" spellcheck="false">
-            <div id="group-channel-id-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="group-name">Name</label>
-            <input id="group-name" class="field-input" aria-describedby="group-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. My Group">
-            <div id="group-name-error" class="field-error"></div>
-          </div>
-        </div>
-        <div class="foot" id="hint-group-channel">discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
-        <div class="sect">Members</div>
-        <div class="tiles">
-          <button id="btn-group-pick-members" class="row" type="button">
+            <div id="add-fields-group" hidden>
+                <div class="sect">Details</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="group-channel-id">Channel ID</label>
+                        <input id="group-channel-id" class="field-input mono" aria-describedby="group-channel-id-error hint-group-channel" aria-required="true" type="text" placeholder="Paste channel ID" inputmode="numeric" autocomplete="off" spellcheck="false">
+                        <div id="group-channel-id-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="group-name">Name</label>
+                        <input id="group-name" class="field-input" aria-describedby="group-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. My Group">
+                        <div id="group-name-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div class="foot" id="hint-group-channel">discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
+                <div class="sect">Members</div>
+                <div class="tiles">
+                    <button id="btn-group-pick-members" class="row" type="button">
             <span class="row-main"><span class="row-title">Select members</span></span>
             <span class="row-end" id="group-member-count">0 / 10</span>
           </button>
-        </div>
-        <div id="group-member-list" class="chips"></div>
-      </div>
+                </div>
+                <div id="group-member-list" class="chips"></div>
+            </div>
 
-      <div id="add-fields-server" hidden>
-        <div class="sect">Details</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="server-id-input">Server ID</label>
-            <input id="server-id-input" class="field-input mono" aria-describedby="server-id-input-error hint-server-id" aria-required="true" type="text" placeholder="Paste server ID" inputmode="numeric" autocomplete="off" spellcheck="false">
-            <div id="server-id-input-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="server-name">Name</label>
-            <input id="server-name" class="field-input" aria-describedby="server-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. My Server">
-            <div id="server-name-error" class="field-error"></div>
-          </div>
-        </div>
-        <div class="foot" id="hint-server-id">discord.com/channels/<strong>SERVER_ID</strong>/CHANNEL_ID</div>
-        <div class="sect">Members</div>
-        <div class="tiles">
-          <button id="btn-server-pick-members" class="row" type="button">
+            <div id="add-fields-server" hidden>
+                <div class="sect">Details</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="server-id-input">Server ID</label>
+                        <input id="server-id-input" class="field-input mono" aria-describedby="server-id-input-error hint-server-id" aria-required="true" type="text" placeholder="Paste server ID" inputmode="numeric" autocomplete="off" spellcheck="false">
+                        <div id="server-id-input-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="server-name">Name</label>
+                        <input id="server-name" class="field-input" aria-describedby="server-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. My Server">
+                        <div id="server-name-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div class="foot" id="hint-server-id">discord.com/channels/<strong>SERVER_ID</strong>/CHANNEL_ID</div>
+                <div class="sect">Members</div>
+                <div class="tiles">
+                    <button id="btn-server-pick-members" class="row" type="button">
             <span class="row-main"><span class="row-title">Select members</span></span>
             <span class="row-end" id="server-member-count">0</span>
           </button>
-        </div>
-        <div id="server-member-list" class="chips"></div>
-      </div>
+                </div>
+                <div id="server-member-list" class="chips"></div>
+            </div>
 
-      <div id="add-contact-error" class="form-error" role="alert"></div>
-    </main>
+            <div id="add-contact-error" class="form-error" role="alert"></div>
+        </main>
 
-    <main id="screen-edit-contact" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-edit" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">Edit contact</h1>
-        <button id="btn-save-edit" class="glass glass-pill" type="button">Save</button>
-      </header>
+        <main id="screen-edit-contact" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-edit" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">Edit contact</h1>
+                <button id="btn-save-edit" class="glass glass-pill" type="button">Save</button>
+            </header>
 
-      <div class="sect">Details</div>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="edit-channel-id">Channel ID</label>
-          <input id="edit-channel-id" class="field-input mono" aria-describedby="edit-channel-id-error hint-edit-channel" aria-required="true" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" spellcheck="false">
-          <div id="edit-channel-id-error" class="field-error"></div>
-        </div>
-        <div class="field">
-          <label class="field-label" for="edit-username">Contact name</label>
-          <input id="edit-username" class="field-input" aria-describedby="edit-username-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. Alice">
-          <div id="edit-username-error" class="field-error"></div>
-        </div>
-      </div>
-      <div class="foot" id="hint-edit-channel">https://discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
+            <div class="sect">Details</div>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="edit-channel-id">Channel ID</label>
+                    <input id="edit-channel-id" class="field-input mono" aria-describedby="edit-channel-id-error hint-edit-channel" aria-required="true" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" spellcheck="false">
+                    <div id="edit-channel-id-error" class="field-error"></div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="edit-username">Contact name</label>
+                    <input id="edit-username" class="field-input" aria-describedby="edit-username-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. Alice">
+                    <div id="edit-username-error" class="field-error"></div>
+                </div>
+            </div>
+            <div class="foot" id="hint-edit-channel">https://discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
 
-      <div class="sect">Recipient</div>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="edit-key">Public key</label>
-          <textarea id="edit-key" class="field-input" aria-describedby="edit-key-error" aria-required="true" autocomplete="off" spellcheck="false" rows="5" placeholder="age1pq1...;mldsa87:..."></textarea>
-          <div id="edit-key-error" class="field-error"></div>
-        </div>
-      </div>
-      <div id="edit-contact-error" class="form-error" role="alert"></div>
-    </main>
+            <div class="sect">Recipient</div>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="edit-key">Public key</label>
+                    <textarea id="edit-key" class="field-input" aria-describedby="edit-key-error" aria-required="true" autocomplete="off" spellcheck="false" rows="5" placeholder="age1pq1...;mldsa87:..."></textarea>
+                    <div id="edit-key-error" class="field-error"></div>
+                </div>
+            </div>
+            <div id="edit-contact-error" class="form-error" role="alert"></div>
+        </main>
 
-    <main id="screen-edit-group" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-edit-group" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">Edit group</h1>
-        <button id="btn-save-edit-group" class="glass glass-pill" type="button">Save</button>
-      </header>
+        <main id="screen-edit-group" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-edit-group" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">Edit group</h1>
+                <button id="btn-save-edit-group" class="glass glass-pill" type="button">Save</button>
+            </header>
 
-      <div class="sect">Details</div>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="edit-group-channel-id">Channel ID</label>
-          <input id="edit-group-channel-id" class="field-input mono" aria-describedby="edit-group-channel-id-error hint-edit-group-channel" aria-required="true" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" spellcheck="false">
-          <div id="edit-group-channel-id-error" class="field-error"></div>
-        </div>
-        <div class="field">
-          <label class="field-label" for="edit-group-name">Group name</label>
-          <input id="edit-group-name" class="field-input" aria-describedby="edit-group-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. Team Alpha">
-          <div id="edit-group-name-error" class="field-error"></div>
-        </div>
-      </div>
-      <div class="foot" id="hint-edit-group-channel">https://discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
+            <div class="sect">Details</div>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="edit-group-channel-id">Channel ID</label>
+                    <input id="edit-group-channel-id" class="field-input mono" aria-describedby="edit-group-channel-id-error hint-edit-group-channel" aria-required="true" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" spellcheck="false">
+                    <div id="edit-group-channel-id-error" class="field-error"></div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="edit-group-name">Group name</label>
+                    <input id="edit-group-name" class="field-input" aria-describedby="edit-group-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. Team Alpha">
+                    <div id="edit-group-name-error" class="field-error"></div>
+                </div>
+            </div>
+            <div class="foot" id="hint-edit-group-channel">https://discord.com/channels/@me/<strong>CHANNEL_ID</strong></div>
 
-      <div class="sect">Members</div>
-      <div class="tiles">
-        <button id="btn-edit-group-pick-members" class="row" type="button">
+            <div class="sect">Members</div>
+            <div class="tiles">
+                <button id="btn-edit-group-pick-members" class="row" type="button">
           <span class="row-main"><span class="row-title">Select members</span></span>
           <span class="row-end" id="edit-group-member-count">0 / 10</span>
         </button>
-      </div>
-      <div id="edit-group-member-list" class="chips"></div>
-      <div id="edit-group-error" class="form-error" role="alert"></div>
-    </main>
+            </div>
+            <div id="edit-group-member-list" class="chips"></div>
+            <div id="edit-group-error" class="form-error" role="alert"></div>
+        </main>
 
-    <main id="screen-edit-server" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-edit-server" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">Edit server</h1>
-        <button id="btn-save-edit-server" class="glass glass-pill" type="button">Save</button>
-      </header>
+        <main id="screen-edit-server" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-edit-server" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">Edit server</h1>
+                <button id="btn-save-edit-server" class="glass glass-pill" type="button">Save</button>
+            </header>
 
-      <div class="sect">Details</div>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="edit-server-id-input">Server ID</label>
-          <input id="edit-server-id-input" class="field-input mono" aria-describedby="edit-server-id-input-error hint-edit-server-id" aria-required="true" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" spellcheck="false">
-          <div id="edit-server-id-input-error" class="field-error"></div>
-        </div>
-        <div class="field">
-          <label class="field-label" for="edit-server-name">Server name</label>
-          <input id="edit-server-name" class="field-input" aria-describedby="edit-server-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. My Server">
-          <div id="edit-server-name-error" class="field-error"></div>
-        </div>
-      </div>
-      <div class="foot" id="hint-edit-server-id">https://discord.com/channels/<strong>SERVER_ID</strong>/channel</div>
+            <div class="sect">Details</div>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="edit-server-id-input">Server ID</label>
+                    <input id="edit-server-id-input" class="field-input mono" aria-describedby="edit-server-id-input-error hint-edit-server-id" aria-required="true" type="text" placeholder="Numbers only" inputmode="numeric" autocomplete="off" spellcheck="false">
+                    <div id="edit-server-id-input-error" class="field-error"></div>
+                </div>
+                <div class="field">
+                    <label class="field-label" for="edit-server-name">Server name</label>
+                    <input id="edit-server-name" class="field-input" aria-describedby="edit-server-name-error" aria-required="true" type="text" autocomplete="off" placeholder="e.g. My Server">
+                    <div id="edit-server-name-error" class="field-error"></div>
+                </div>
+            </div>
+            <div class="foot" id="hint-edit-server-id">https://discord.com/channels/<strong>SERVER_ID</strong>/channel</div>
 
-      <div class="sect">Members</div>
-      <div class="tiles">
-        <button id="btn-edit-server-pick-members" class="row" type="button">
+            <div class="sect">Members</div>
+            <div class="tiles">
+                <button id="btn-edit-server-pick-members" class="row" type="button">
           <span class="row-main"><span class="row-title">Select members</span></span>
           <span class="row-end" id="edit-server-member-count">0</span>
         </button>
-      </div>
-      <div id="edit-server-member-list" class="chips"></div>
-      <div id="edit-server-error" class="form-error" role="alert"></div>
-    </main>
+            </div>
+            <div id="edit-server-member-list" class="chips"></div>
+            <div id="edit-server-error" class="form-error" role="alert"></div>
+        </main>
 
-    <main id="screen-my-key" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-key" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">My public key</h1>
-        <span></span>
-      </header>
+        <main id="screen-my-key" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-key" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">My public key</h1>
+                <span></span>
+            </header>
 
-      <div class="sect">Public key</div>
-      <div class="tiles">
-        <div class="key-card">
-          <div class="key-top">
-            <span>Share with contacts</span>
-            <button id="btn-copy-key" class="chip-btn is-accent" title="Copy to clipboard" aria-label="Copy public key" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span id="btn-copy-key-label">Copy</span></button>
-          </div>
-          <div class="key-text" id="my-key-box"></div>
-        </div>
-      </div>
-      <div class="foot">Share this with contacts so they can encrypt messages to you.</div>
+            <div class="sect">Public key</div>
+            <div class="tiles">
+                <div class="key-card">
+                    <div class="key-top">
+                        <span>Share with contacts</span>
+                        <button id="btn-copy-key" class="chip-btn is-accent" title="Copy to clipboard" aria-label="Copy public key" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span id="btn-copy-key-label">Copy</span></button>
+                    </div>
+                    <div class="key-text" id="my-key-box"></div>
+                </div>
+            </div>
+            <div class="foot">Share this with contacts so they can encrypt messages to you.</div>
 
-      <div class="sect">SHAKE256 fingerprint</div>
-      <div class="tiles"><div class="fp" id="my-key-fp">Computing fingerprint...</div></div>
+            <div class="sect">SHAKE256 fingerprint</div>
+            <div class="tiles">
+                <div class="fp" id="my-key-fp">Computing fingerprint...</div>
+            </div>
 
-      <h2 class="sect">Advanced</h2>
-      <div class="tiles">
-        <button id="btn-change-passphrase" class="row" type="button">
+            <h2 class="sect">Advanced</h2>
+            <div class="tiles">
+                <button id="btn-change-passphrase" class="row" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span>
           <span class="row-main"><span class="row-title">Change passphrase</span></span>
         </button>
-        <button id="btn-export-key" class="row" type="button">
+                <button id="btn-export-key" class="row" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-download"/></svg></span>
           <span class="row-main"><span class="row-title">Export private key</span></span>
         </button>
-        <button id="btn-regen" class="row is-danger" type="button">
+                <button id="btn-regen" class="row is-danger" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-refresh"/></svg></span>
           <span class="row-main"><span class="row-title">Regenerate keypair</span></span>
         </button>
-        <button id="btn-clear-data" class="row is-danger" type="button">
+                <button id="btn-clear-data" class="row is-danger" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span>
           <span class="row-main"><span class="row-title">Clear storage</span></span>
         </button>
-      </div>
-    </main>
+            </div>
+        </main>
 
-    <main id="screen-about" class="screen" hidden>
-      <header class="navbar">
-        <button id="btn-back-about" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-        <h1 class="nav-title">About</h1>
-        <span></span>
-      </header>
+        <main id="screen-about" class="screen" hidden>
+            <header class="navbar">
+                <button id="btn-back-about" class="glass glass-btn" aria-label="Back" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <h1 class="nav-title">About</h1>
+                <span></span>
+            </header>
 
-      <div class="hero">
-        <img class="about-logo" id="about-logo" alt="" width="72" height="72">
-        <h2>Agecord</h2>
-        <p id="about-version"></p>
-      </div>
+            <div class="hero">
+                <img class="about-logo" id="about-logo" alt="" width="72" height="72">
+                <h2>Agecord</h2>
+                <p id="about-version"></p>
+            </div>
 
-      <div class="tiles">
-        <button class="row" id="about-repo-link" type="button">
+            <div class="tiles">
+                <button class="row" id="about-repo-link" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-code"/></svg></span>
           <span class="row-main"><span class="row-title">Source code</span><span class="row-sub">senseideelite/agecord</span></span>
           <svg class="ic row-end" aria-hidden="true"><use href="#i-ext"/></svg>
         </button>
-        <button class="row" id="about-license-link" type="button">
+                <button class="row" id="about-license-link" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-doc"/></svg></span>
           <span class="row-main"><span class="row-title">GNU GPL v3.0</span><span class="row-sub">No warranty or liability</span></span>
           <svg class="ic row-end" aria-hidden="true"><use href="#i-ext"/></svg>
         </button>
-        <button class="row" id="about-notices-link" type="button">
+                <button class="row" id="about-notices-link" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-doc"/></svg></span>
           <span class="row-main"><span class="row-title">Third-party notices</span><span class="row-sub">age, RustCrypto and others</span></span>
           <svg class="ic row-end" aria-hidden="true"><use href="#i-ext"/></svg>
         </button>
-      </div>
+            </div>
 
-      <p class="legal">Not affiliated with Discord Inc. Research project, use at your own risk.</p>
-    </main>
+            <p class="legal">Not affiliated with Discord Inc. Research project, use at your own risk.</p>
+        </main>
 
-    <div id="toast" class="toast glass" popover="manual" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><span id="toast-text"></span></div>
-    <div id="toast-live" class="sr-only" role="status"></div>
-  </div>
+        <div id="toast" class="toast glass" popover="manual" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><span id="toast-text"></span></div>
+        <div id="toast-live" class="sr-only" role="status"></div>
+    </div>
 
-  <dialog id="modal-import-contacts" class="alert" closedby="any" aria-labelledby="modal-import-contacts-title" data-cancel="btn-import-contacts-ok">
-    <div class="alert-body" tabindex="-1">
-      <span class="seal seal-sm is-lit" id="import-result-seal" aria-hidden="true">
+    <dialog id="modal-import-contacts" class="alert" closedby="any" aria-labelledby="modal-import-contacts-title" data-cancel="btn-import-contacts-ok">
+        <div class="alert-body" tabindex="-1">
+            <span class="seal seal-sm is-lit" id="import-result-seal" aria-hidden="true">
         <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
         <svg class="ic glyph g-closed"><use href="#i-check"/></svg>
         <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
       </span>
-      <h2 id="modal-import-contacts-title">Import complete</h2>
-      <p id="modal-import-contacts-msg"></p>
-    </div>
-    <div class="alert-actions">
-      <button id="btn-import-contacts-ok" class="btn" type="button">Done</button>
-    </div>
-  </dialog>
-
-  <dialog id="modal-delete-contact" class="alert" closedby="any" aria-labelledby="modal-delete-contact-title" data-cancel="btn-delete-cancel">
-    <div class="alert-body" tabindex="-1">
-      <span class="seal seal-sm is-danger" aria-hidden="true">
-        <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
-        <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
-        <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
-      </span>
-      <h2 id="modal-delete-contact-title">Delete recipient?</h2>
-      <p id="modal-delete-msg"></p>
-    </div>
-    <div class="alert-actions">
-      <button id="btn-delete-cancel" class="btn btn-tonal" type="button">Cancel</button>
-      <button id="btn-delete-confirm" class="btn btn-danger" type="button">Delete</button>
-    </div>
-  </dialog>
-
-  <dialog id="modal-clear-data" class="alert" aria-labelledby="modal-clear-data-title" data-cancel="btn-clear-data-cancel">
-    <div class="alert-body" tabindex="-1">
-      <span class="seal seal-sm is-danger" aria-hidden="true">
-        <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
-        <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
-        <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
-      </span>
-      <h2 id="modal-clear-data-title">Clear all data?</h2>
-      <p>This will <strong>permanently delete your keypair and all contacts.</strong> Encrypted messages will be unreadable forever – there is no recovery without a backup.</p>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="clear-data-confirm-input">Type CONFIRM to proceed</label>
-          <input id="clear-data-confirm-input" class="field-input alert-input" type="text" placeholder="CONFIRM" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+            <h2 id="modal-import-contacts-title">Import complete</h2>
+            <p id="modal-import-contacts-msg"></p>
         </div>
-      </div>
-    </div>
-    <div class="alert-actions">
-      <button id="btn-clear-data-cancel" class="btn btn-tonal" type="button">Cancel</button>
-      <button id="btn-clear-data-confirm" class="btn btn-danger" type="button" disabled>Erase</button>
-    </div>
-  </dialog>
+        <div class="alert-actions">
+            <button id="btn-import-contacts-ok" class="btn" type="button">Done</button>
+        </div>
+    </dialog>
 
-  <dialog id="modal-regen" class="alert" aria-labelledby="modal-regen-title" data-cancel="btn-regen-cancel">
-    <div class="alert-body" tabindex="-1">
-      <span class="seal seal-sm is-danger" aria-hidden="true">
+    <dialog id="modal-delete-contact" class="alert" closedby="any" aria-labelledby="modal-delete-contact-title" data-cancel="btn-delete-cancel">
+        <div class="alert-body" tabindex="-1">
+            <span class="seal seal-sm is-danger" aria-hidden="true">
         <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
         <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
         <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
       </span>
-      <h2 id="modal-regen-title">Regenerate keypair?</h2>
-      <p>This will create a new keypair. <strong>All previous encrypted messages become unreadable.</strong> Contacts will be disabled.</p>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="regen-confirm-input">Type CONFIRM to proceed</label>
-          <input id="regen-confirm-input" class="field-input alert-input" type="text" placeholder="CONFIRM" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+            <h2 id="modal-delete-contact-title">Delete recipient?</h2>
+            <p id="modal-delete-msg"></p>
         </div>
-      </div>
-    </div>
-    <div class="alert-actions">
-      <button id="btn-regen-cancel" class="btn btn-tonal" type="button">Cancel</button>
-      <button id="btn-regen-confirm" class="btn btn-danger" type="button" disabled>Regenerate</button>
-    </div>
-  </dialog>
+        <div class="alert-actions">
+            <button id="btn-delete-cancel" class="btn btn-tonal" type="button">Cancel</button>
+            <button id="btn-delete-confirm" class="btn btn-danger" type="button">Delete</button>
+        </div>
+    </dialog>
 
-  <dialog id="modal-reset-keypair" class="alert" aria-labelledby="modal-reset-keypair-title" data-cancel="btn-reset-cancel">
-    <div class="alert-body" tabindex="-1">
-      <span class="seal seal-sm is-danger" aria-hidden="true">
+    <dialog id="modal-clear-data" class="alert" aria-labelledby="modal-clear-data-title" data-cancel="btn-clear-data-cancel">
+        <div class="alert-body" tabindex="-1">
+            <span class="seal seal-sm is-danger" aria-hidden="true">
         <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
         <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
         <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
       </span>
-      <h2 id="modal-reset-keypair-title">Erase everything?</h2>
-      <p>This will <strong>permanently delete your keypair and all contacts.</strong> Encrypted messages will be unreadable forever – there is no recovery without a backup. Only continue if you have forgotten your passphrase.</p>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="reset-confirm-input">Type CONFIRM to proceed</label>
-          <input id="reset-confirm-input" class="field-input alert-input" type="text" placeholder="CONFIRM" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+            <h2 id="modal-clear-data-title">Clear all data?</h2>
+            <p>This will <strong>permanently delete your keypair and all contacts.</strong> Encrypted messages will be unreadable forever – there is no recovery without a backup.</p>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="clear-data-confirm-input">Type CONFIRM to proceed</label>
+                    <input id="clear-data-confirm-input" class="field-input alert-input" type="text" placeholder="CONFIRM" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
-    <div class="alert-actions">
-      <button id="btn-reset-cancel" class="btn btn-tonal" type="button">Cancel</button>
-      <button id="btn-reset-confirm" class="btn btn-danger" type="button" disabled>Erase</button>
-    </div>
-  </dialog>
+        <div class="alert-actions">
+            <button id="btn-clear-data-cancel" class="btn btn-tonal" type="button">Cancel</button>
+            <button id="btn-clear-data-confirm" class="btn btn-danger" type="button" disabled>Erase</button>
+        </div>
+    </dialog>
 
-  <dialog id="sheet-contact" class="sheet" closedby="any" aria-labelledby="sheet-contact-name" data-cancel="btn-close-sheet">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <button id="btn-close-sheet" class="chip-btn is-icon sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
-    <div class="sheet-body">
-      <div class="sheet-hero">
-        <span class="avatar avatar-xl" id="sheet-contact-avatar" aria-hidden="true"></span>
-        <h2 id="sheet-contact-name"></h2>
-        <p>Direct message</p>
-      </div>
+    <dialog id="modal-regen" class="alert" aria-labelledby="modal-regen-title" data-cancel="btn-regen-cancel">
+        <div class="alert-body" tabindex="-1">
+            <span class="seal seal-sm is-danger" aria-hidden="true">
+        <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
+        <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
+        <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
+      </span>
+            <h2 id="modal-regen-title">Regenerate keypair?</h2>
+            <p>This will create a new keypair. <strong>All previous encrypted messages become unreadable.</strong> Contacts will be disabled.</p>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="regen-confirm-input">Type CONFIRM to proceed</label>
+                    <input id="regen-confirm-input" class="field-input alert-input" type="text" placeholder="CONFIRM" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+                </div>
+            </div>
+        </div>
+        <div class="alert-actions">
+            <button id="btn-regen-cancel" class="btn btn-tonal" type="button">Cancel</button>
+            <button id="btn-regen-confirm" class="btn btn-danger" type="button" disabled>Regenerate</button>
+        </div>
+    </dialog>
 
-      <div class="sect">SHAKE256 fingerprint</div>
-      <div class="tiles"><div class="fp" id="sheet-contact-fp">Computing fingerprint...</div></div>
+    <dialog id="modal-reset-keypair" class="alert" aria-labelledby="modal-reset-keypair-title" data-cancel="btn-reset-cancel">
+        <div class="alert-body" tabindex="-1">
+            <span class="seal seal-sm is-danger" aria-hidden="true">
+        <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
+        <svg class="ic glyph g-closed"><use href="#i-lock"/></svg>
+        <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
+      </span>
+            <h2 id="modal-reset-keypair-title">Erase everything?</h2>
+            <p>This will <strong>permanently delete your keypair and all contacts.</strong> Encrypted messages will be unreadable forever – there is no recovery without a backup. Only continue if you have forgotten your passphrase.</p>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="reset-confirm-input">Type CONFIRM to proceed</label>
+                    <input id="reset-confirm-input" class="field-input alert-input" type="text" placeholder="CONFIRM" autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus>
+                </div>
+            </div>
+        </div>
+        <div class="alert-actions">
+            <button id="btn-reset-cancel" class="btn btn-tonal" type="button">Cancel</button>
+            <button id="btn-reset-confirm" class="btn btn-danger" type="button" disabled>Erase</button>
+        </div>
+    </dialog>
 
-      <div class="tiles">
-        <label class="row" for="sheet-contact-toggle">
+    <dialog id="sheet-contact" class="sheet" closedby="any" aria-labelledby="sheet-contact-name" data-cancel="btn-close-sheet">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <button id="btn-close-sheet" class="chip-btn is-icon sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
+        <div class="sheet-body">
+            <div class="sheet-hero">
+                <span class="avatar avatar-xl" id="sheet-contact-avatar" aria-hidden="true"></span>
+                <h2 id="sheet-contact-name"></h2>
+                <p>Direct message</p>
+            </div>
+
+            <div class="sect">SHAKE256 fingerprint</div>
+            <div class="tiles">
+                <div class="fp" id="sheet-contact-fp">Computing fingerprint...</div>
+            </div>
+
+            <div class="tiles">
+                <label class="row" for="sheet-contact-toggle">
           <span class="row-main"><span class="row-title" id="sheet-contact-toggle-label">Encrypt to this contact</span></span>
           <span class="switch"><input id="sheet-contact-toggle" type="checkbox" role="switch" aria-labelledby="sheet-contact-toggle-label"><span class="track"><span class="thumb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></span></span>
         </label>
-      </div>
+            </div>
 
-      <div class="tiles">
-        <button id="btn-edit-contact" class="row is-accent" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="row-main"><span class="row-title">Edit contact</span></span></button>
-        <button id="btn-delete-contact" class="row is-danger" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span><span class="row-main"><span class="row-title">Delete contact</span></span></button>
-      </div>
-    </div>
-  </dialog>
+            <div class="tiles">
+                <button id="btn-edit-contact" class="row is-accent" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="row-main"><span class="row-title">Edit contact</span></span></button>
+                <button id="btn-delete-contact" class="row is-danger" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span><span class="row-main"><span class="row-title">Delete contact</span></span></button>
+            </div>
+        </div>
+    </dialog>
 
-  <dialog id="sheet-group" class="sheet" closedby="any" aria-labelledby="sheet-group-name" data-cancel="btn-close-group-sheet">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <button id="btn-close-group-sheet" class="chip-btn is-icon sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
-    <div class="sheet-body">
-      <div class="sheet-hero">
-        <span class="avatar avatar-xl is-group" aria-hidden="true"><svg class="ic"><use href="#i-group"/></svg></span>
-        <h2 id="sheet-group-name"></h2>
-        <p id="sheet-group-sub"></p>
-      </div>
+    <dialog id="sheet-group" class="sheet" closedby="any" aria-labelledby="sheet-group-name" data-cancel="btn-close-group-sheet">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <button id="btn-close-group-sheet" class="chip-btn is-icon sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
+        <div class="sheet-body">
+            <div class="sheet-hero">
+                <span class="avatar avatar-xl is-group" aria-hidden="true"><svg class="ic"><use href="#i-group"/></svg></span>
+                <h2 id="sheet-group-name"></h2>
+                <p id="sheet-group-sub"></p>
+            </div>
 
-      <div class="sect">Channel ID</div>
-      <div class="tiles"><div class="fp-id" id="sheet-group-channel"></div></div>
+            <div class="sect">Channel ID</div>
+            <div class="tiles">
+                <div class="fp-id" id="sheet-group-channel"></div>
+            </div>
 
-      <div class="tiles">
-        <label class="row" for="sheet-group-toggle">
+            <div class="tiles">
+                <label class="row" for="sheet-group-toggle">
           <span class="row-main"><span class="row-title" id="sheet-group-toggle-label">Encrypt in this group</span></span>
           <span class="switch"><input id="sheet-group-toggle" type="checkbox" role="switch" aria-labelledby="sheet-group-toggle-label"><span class="track"><span class="thumb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></span></span>
         </label>
-      </div>
+            </div>
 
-      <div class="tiles">
-        <button id="btn-edit-group" class="row is-accent" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="row-main"><span class="row-title">Edit group</span></span></button>
-        <button id="btn-delete-group" class="row is-danger" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span><span class="row-main"><span class="row-title">Delete group</span></span></button>
-      </div>
-    </div>
-  </dialog>
+            <div class="tiles">
+                <button id="btn-edit-group" class="row is-accent" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="row-main"><span class="row-title">Edit group</span></span></button>
+                <button id="btn-delete-group" class="row is-danger" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span><span class="row-main"><span class="row-title">Delete group</span></span></button>
+            </div>
+        </div>
+    </dialog>
 
-  <dialog id="sheet-server" class="sheet" closedby="any" aria-labelledby="sheet-server-name" data-cancel="btn-close-server-sheet">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <button id="btn-close-server-sheet" class="chip-btn is-icon sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
-    <div class="sheet-body">
-      <div class="sheet-hero">
-        <span class="avatar avatar-xl is-server" aria-hidden="true"><svg class="ic"><use href="#i-server"/></svg></span>
-        <h2 id="sheet-server-name"></h2>
-        <p id="sheet-server-sub"></p>
-      </div>
+    <dialog id="sheet-server" class="sheet" closedby="any" aria-labelledby="sheet-server-name" data-cancel="btn-close-server-sheet">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <button id="btn-close-server-sheet" class="chip-btn is-icon sheet-close" type="button" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
+        <div class="sheet-body">
+            <div class="sheet-hero">
+                <span class="avatar avatar-xl is-server" aria-hidden="true"><svg class="ic"><use href="#i-server"/></svg></span>
+                <h2 id="sheet-server-name"></h2>
+                <p id="sheet-server-sub"></p>
+            </div>
 
-      <div class="sect">Server ID</div>
-      <div class="tiles"><div class="fp-id" id="sheet-server-id-display"></div></div>
+            <div class="sect">Server ID</div>
+            <div class="tiles">
+                <div class="fp-id" id="sheet-server-id-display"></div>
+            </div>
 
-      <div class="tiles">
-        <label class="row" for="sheet-server-toggle">
+            <div class="tiles">
+                <label class="row" for="sheet-server-toggle">
           <span class="row-main"><span class="row-title" id="sheet-server-toggle-label">Encrypt in this server</span></span>
           <span class="switch"><input id="sheet-server-toggle" type="checkbox" role="switch" aria-labelledby="sheet-server-toggle-label"><span class="track"><span class="thumb"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span></span></span>
         </label>
-      </div>
+            </div>
 
-      <div class="tiles">
-        <button id="btn-edit-server" class="row is-accent" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="row-main"><span class="row-title">Edit server</span></span></button>
-        <button id="btn-delete-server" class="row is-danger" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span><span class="row-main"><span class="row-title">Delete server</span></span></button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="sheet-member-picker" class="sheet sheet-tall" closedby="any" aria-labelledby="member-picker-title">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <div class="sheet-top">
-      <button id="btn-member-picker-cancel" class="chip-btn" type="button">Cancel</button>
-      <div class="sheet-title" id="member-picker-title">Select members<span class="sheet-sub" id="member-picker-count" aria-live="polite"></span></div>
-      <button id="btn-member-picker-done" class="chip-btn is-accent is-bold" type="button">Done</button>
-    </div>
-    <div class="sheet-body">
-      <div class="search">
-        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="member-picker-search" type="search" placeholder="Search contacts" aria-label="Search contacts" autocomplete="off">
-      </div>
-      <div class="tiles" id="member-picker-list"></div>
-    </div>
-  </dialog>
-
-  <dialog id="modal-export-key" class="sheet" aria-labelledby="modal-export-key-title" data-cancel="btn-export-cancel">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <div class="sheet-top">
-      <button id="btn-export-cancel" class="chip-btn" type="button">Cancel</button>
-      <div class="sheet-title" id="modal-export-key-title">Export key</div>
-      <span></span>
-    </div>
-    <div class="sheet-body">
-      <form id="form-export">
-        <p class="note">The exported blob is encrypted with Argon2id + XChaCha20-Poly1305 using a separate export passphrase. Store both in a trusted password manager.</p>
-        <div class="sect">Passphrases</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="export-passphrase-input">Unlock passphrase</label>
-            <input id="export-passphrase-input" class="field-input" aria-describedby="export-passphrase-input-error" aria-required="true" type="password" placeholder="Type unlock passphrase" autocomplete="current-password">
-            <div id="export-passphrase-input-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="export-new-passphrase">Export passphrase</label>
-            <input id="export-new-passphrase" class="field-input" aria-describedby="export-new-passphrase-error" aria-required="true" type="password" placeholder="Type export passphrase" autocomplete="new-password">
-            <div id="export-new-passphrase-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="export-new-passphrase2">Confirm export passphrase</label>
-            <input id="export-new-passphrase2" class="field-input" aria-describedby="export-new-passphrase2-error" aria-required="true" type="password" placeholder="Repeat export passphrase" autocomplete="new-password">
-            <div id="export-new-passphrase2-error" class="field-error"></div>
-          </div>
+            <div class="tiles">
+                <button id="btn-edit-server" class="row is-accent" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="row-main"><span class="row-title">Edit server</span></span></button>
+                <button id="btn-delete-server" class="row is-danger" type="button"><span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-trash"/></svg></span><span class="row-main"><span class="row-title">Delete server</span></span></button>
+            </div>
         </div>
-        <div id="export-passphrase-error" class="form-error" role="alert"></div>
-        <div id="export-status" class="sr-only" role="status"></div>
-        <div id="export-spinner" class="spinner-wrap" hidden>
-          <div class="spinner" aria-hidden="true"></div><span>Encrypting... do not close this window.</span>
-        </div>
-        <button id="btn-export-confirm" type="submit" class="btn btn-danger btn-block">Encrypt &amp; show</button>
-      </form>
-    </div>
-  </dialog>
+    </dialog>
 
-  <dialog id="modal-export-display" class="sheet" aria-labelledby="modal-export-display-title" data-cancel="btn-export-close">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <div class="sheet-top">
-      <span></span>
-      <div class="sheet-title" id="modal-export-display-title">Encrypted key blob</div>
-      <button id="btn-export-close-x" class="chip-btn is-accent is-bold" type="button">Done</button>
-    </div>
-    <div class="sheet-body">
-      <p class="note">This blob is encrypted with your export passphrase. Copy and save it alongside the export passphrase in a trusted password manager. Anyone with both can fully restore your keypair.</p>
-      <div class="sect">Encrypted blob</div>
-      <div class="tiles">
-        <div class="field">
-          <label class="field-label" for="export-key-blob">Encrypted private key blob</label>
-          <textarea id="export-key-blob" class="field-input" rows="5" readonly spellcheck="false"></textarea>
+    <dialog id="sheet-member-picker" class="sheet sheet-tall" closedby="any" aria-labelledby="member-picker-title">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <div class="sheet-top">
+            <button id="btn-member-picker-cancel" class="chip-btn" type="button">Cancel</button>
+            <div class="sheet-title" id="member-picker-title">Select members<span class="sheet-sub" id="member-picker-count" aria-live="polite"></span></div>
+            <button id="btn-member-picker-done" class="chip-btn is-accent is-bold" type="button">Done</button>
         </div>
-      </div>
-      <button id="btn-export-copy" class="btn btn-block" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copy &amp; close</button>
-      <button id="btn-export-close" class="btn btn-text btn-block" type="button">Close</button>
-    </div>
-  </dialog>
+        <div class="sheet-body">
+            <div class="search">
+                <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="member-picker-search" type="search" placeholder="Search contacts" aria-label="Search contacts" autocomplete="off">
+            </div>
+            <div class="tiles" id="member-picker-list"></div>
+        </div>
+    </dialog>
 
-  <dialog id="modal-change-passphrase" class="sheet" aria-labelledby="modal-change-passphrase-title" data-cancel="btn-change-pass-cancel">
-    <div class="grabber" tabindex="-1" autofocus></div>
-    <div class="sheet-top">
-      <button id="btn-change-pass-cancel" class="chip-btn" type="button">Cancel</button>
-      <div class="sheet-title" id="modal-change-passphrase-title">Change passphrase</div>
-      <span></span>
-    </div>
-    <div class="sheet-body">
-      <form id="form-change-pass">
-        <p class="note">Your data will be re-encrypted with the new passphrase.</p>
-        <div class="sect">Passphrases</div>
-        <div class="tiles">
-          <div class="field">
-            <label class="field-label" for="change-pass-current">Current passphrase</label>
-            <input id="change-pass-current" class="field-input" aria-describedby="change-pass-current-error" aria-required="true" type="password" placeholder="Type current passphrase" autocomplete="current-password">
-            <div id="change-pass-current-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="change-pass-new">New passphrase</label>
-            <input id="change-pass-new" class="field-input" aria-describedby="change-pass-new-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
-            <div id="change-pass-new-error" class="field-error"></div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="change-pass-new2">Confirm new passphrase</label>
-            <input id="change-pass-new2" class="field-input" aria-describedby="change-pass-new2-error" aria-required="true" type="password" placeholder="Repeat new passphrase" autocomplete="new-password">
-            <div id="change-pass-new2-error" class="field-error"></div>
-          </div>
+    <dialog id="modal-export-key" class="sheet" aria-labelledby="modal-export-key-title" data-cancel="btn-export-cancel">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <div class="sheet-top">
+            <button id="btn-export-cancel" class="chip-btn" type="button">Cancel</button>
+            <div class="sheet-title" id="modal-export-key-title">Export key</div>
+            <span></span>
         </div>
-        <div id="change-pass-error" class="form-error" role="alert"></div>
-        <div id="change-pass-status" class="sr-only" role="status"></div>
-        <div id="change-pass-spinner" class="spinner-wrap" hidden>
-          <div class="spinner" aria-hidden="true"></div><span>Re-encrypting... do not close this window.</span>
+        <div class="sheet-body">
+            <form id="form-export">
+                <p class="note">The exported blob is encrypted with Argon2id + XChaCha20-Poly1305 using a separate export passphrase. Store both in a trusted password manager.</p>
+                <div class="sect">Passphrases</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="export-passphrase-input">Unlock passphrase</label>
+                        <input id="export-passphrase-input" class="field-input" aria-describedby="export-passphrase-input-error" aria-required="true" type="password" placeholder="Type unlock passphrase" autocomplete="current-password">
+                        <div id="export-passphrase-input-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="export-new-passphrase">Export passphrase</label>
+                        <input id="export-new-passphrase" class="field-input" aria-describedby="export-new-passphrase-error" aria-required="true" type="password" placeholder="Type export passphrase" autocomplete="new-password">
+                        <div id="export-new-passphrase-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="export-new-passphrase2">Confirm export passphrase</label>
+                        <input id="export-new-passphrase2" class="field-input" aria-describedby="export-new-passphrase2-error" aria-required="true" type="password" placeholder="Repeat export passphrase" autocomplete="new-password">
+                        <div id="export-new-passphrase2-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div id="export-passphrase-error" class="form-error" role="alert"></div>
+                <div id="export-status" class="sr-only" role="status"></div>
+                <div id="export-spinner" class="spinner-wrap" hidden>
+                    <div class="spinner" aria-hidden="true"></div><span>Encrypting... do not close this window.</span>
+                </div>
+                <button id="btn-export-confirm" type="submit" class="btn btn-danger btn-block">Encrypt &amp; show</button>
+            </form>
         </div>
-        <button id="btn-change-pass-confirm" type="submit" class="btn btn-block">Change passphrase</button>
-      </form>
-    </div>
-  </dialog>
+    </dialog>
 
-  <script type="module" src="popup.js"></script>
+    <dialog id="modal-export-display" class="sheet" aria-labelledby="modal-export-display-title" data-cancel="btn-export-close">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <div class="sheet-top">
+            <span></span>
+            <div class="sheet-title" id="modal-export-display-title">Encrypted key blob</div>
+            <button id="btn-export-close-x" class="chip-btn is-accent is-bold" type="button">Done</button>
+        </div>
+        <div class="sheet-body">
+            <p class="note">This blob is encrypted with your export passphrase. Copy and save it alongside the export passphrase in a trusted password manager. Anyone with both can fully restore your keypair.</p>
+            <div class="sect">Encrypted blob</div>
+            <div class="tiles">
+                <div class="field">
+                    <label class="field-label" for="export-key-blob">Encrypted private key blob</label>
+                    <textarea id="export-key-blob" class="field-input" rows="5" readonly spellcheck="false"></textarea>
+                </div>
+            </div>
+            <button id="btn-export-copy" class="btn btn-block" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>Copy &amp; close</button>
+            <button id="btn-export-close" class="btn btn-text btn-block" type="button">Close</button>
+        </div>
+    </dialog>
+
+    <dialog id="modal-change-passphrase" class="sheet" aria-labelledby="modal-change-passphrase-title" data-cancel="btn-change-pass-cancel">
+        <div class="grabber" tabindex="-1" autofocus></div>
+        <div class="sheet-top">
+            <button id="btn-change-pass-cancel" class="chip-btn" type="button">Cancel</button>
+            <div class="sheet-title" id="modal-change-passphrase-title">Change passphrase</div>
+            <span></span>
+        </div>
+        <div class="sheet-body">
+            <form id="form-change-pass">
+                <p class="note">Your data will be re-encrypted with the new passphrase.</p>
+                <div class="sect">Passphrases</div>
+                <div class="tiles">
+                    <div class="field">
+                        <label class="field-label" for="change-pass-current">Current passphrase</label>
+                        <input id="change-pass-current" class="field-input" aria-describedby="change-pass-current-error" aria-required="true" type="password" placeholder="Type current passphrase" autocomplete="current-password">
+                        <div id="change-pass-current-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="change-pass-new">New passphrase</label>
+                        <input id="change-pass-new" class="field-input" aria-describedby="change-pass-new-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
+                        <div id="change-pass-new-error" class="field-error"></div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label" for="change-pass-new2">Confirm new passphrase</label>
+                        <input id="change-pass-new2" class="field-input" aria-describedby="change-pass-new2-error" aria-required="true" type="password" placeholder="Repeat new passphrase" autocomplete="new-password">
+                        <div id="change-pass-new2-error" class="field-error"></div>
+                    </div>
+                </div>
+                <div id="change-pass-error" class="form-error" role="alert"></div>
+                <div id="change-pass-status" class="sr-only" role="status"></div>
+                <div id="change-pass-spinner" class="spinner-wrap" hidden>
+                    <div class="spinner" aria-hidden="true"></div><span>Re-encrypting... do not close this window.</span>
+                </div>
+                <button id="btn-change-pass-confirm" type="submit" class="btn btn-block">Change passphrase</button>
+            </form>
+        </div>
+    </dialog>
+
+    <script type="module" src="popup.js"></script>
 </body>
+
 </html>
