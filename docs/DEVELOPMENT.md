@@ -29,7 +29,7 @@ To reproduce the [libraries](https://github.com/SenseiDeElite/agecord/tree/main/
 
 *"Rust library for drawing Lottie animations"*
 
-1. Download [tlottie v1.0.7 source code](https://github.com/dkaraush/tlottie/releases/tag/v1.0.7).
+1. Download [tlottie v1.0.6 source code](https://github.com/dkaraush/tlottie/releases/tag/v1.0.6).
 
 2. In `Cargo.toml`, replace the upstream `[profile.release]` with: 
 
