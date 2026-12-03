@@ -72,7 +72,9 @@
         "lib/agecord-message.min.js",
         "lib/tlottie.min.js"
       ],
-      "matches": ["https://discord.com/*"]
+      "matches": [
+        "https://discord.com/*"
+      ]
     }
   ]
 }
