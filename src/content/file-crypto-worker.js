@@ -17,14 +17,18 @@
 // Encryption is fused: age-encrypt then sign in place, so unsigned ciphertext is never returned.
 // ML-DSA seed arrives on UNLOCK and is zeroed on RELOCK.
 
-'use strict';
+"use strict";
 
 // The Blob shim in content.js (_spawnWorker) imports the libraries from getURL() URLs, which keeps
 // them use_dynamic_url friendly, and exposes the module namespaces here. No import() lives in this file.
 const { message, loadTlottie: importTlottie } = self.__AGECORD_LIBS;
 const {
-  init, age_pq_encrypt, AgePqDecryptor,
-  ml_dsa87_sign, ml_dsa87_verify, ml_dsa87_verifying_key_from_seed,
+  init,
+  age_pq_encrypt,
+  AgePqDecryptor,
+  ml_dsa87_sign,
+  ml_dsa87_verify,
+  ml_dsa87_verifying_key_from_seed,
 } = message;
 
 await init();
@@ -48,16 +52,20 @@ await init();
 const LOTTIE_MAX_INSTANCES = 64;
 
 let _tlPromise = null;
-let _tl = null;                       // the exports, once instantiated (lets lottieDrop stay synchronous)
-const _lottie = new Map();            // handle -> { inst, width, height, frameCount, frameRate }
+let _tl = null; // the exports, once instantiated (lets lottieDrop stay synchronous)
+const _lottie = new Map(); // handle -> { inst, width, height, frameCount, frameRate }
 let _lottieNextHandle = 1;
 
 function loadTlottie() {
-  if (typeof importTlottie !== 'function') return Promise.reject(new Error('tlottie library loader missing'));
+  if (typeof importTlottie !== "function")
+    return Promise.reject(new Error("tlottie library loader missing"));
   _tlPromise ??= importTlottie()
     .then(({ init }) => init())
     .then((tl) => (_tl = tl))
-    .catch((e) => { _tlPromise = null; throw e; });
+    .catch((e) => {
+      _tlPromise = null;
+      throw e;
+    });
   return _tlPromise;
 }
 
@@ -66,20 +74,22 @@ function lottieDrop(handle) {
   const entry = _lottie.get(handle);
   if (!entry) return;
   _lottie.delete(handle);
-  _tl?.tlottie_drop(entry.inst);   // the module is necessarily loaded: an entry only exists after a successful tlottie_new
+  _tl?.tlottie_drop(entry.inst); // the module is necessarily loaded: an entry only exists after a successful tlottie_new
 }
 
 // Parses the JSON and registers an instance. Returns { handle, width, height, frameCount, frameRate }.
 async function lottieOpen(buffer) {
   if (!(buffer instanceof ArrayBuffer) || buffer.byteLength === 0)
-    throw new Error('LOTTIE_OPEN: buffer must be a non-empty transferred ArrayBuffer');
+    throw new Error(
+      "LOTTIE_OPEN: buffer must be a non-empty transferred ArrayBuffer",
+    );
   if (_lottie.size >= LOTTIE_MAX_INSTANCES)
-    throw new Error('LOTTIE_OPEN: too many open instances');
+    throw new Error("LOTTIE_OPEN: too many open instances");
 
-  const tl  = await loadTlottie();
+  const tl = await loadTlottie();
   const len = buffer.byteLength;
   const ptr = tl.tlottie_alloc(len) >>> 0;
-  if (!ptr) throw new Error('LOTTIE_OPEN: tlottie_alloc failed');
+  if (!ptr) throw new Error("LOTTIE_OPEN: tlottie_alloc failed");
 
   let inst;
   try {
@@ -87,17 +97,25 @@ async function lottieOpen(buffer) {
     new Uint8Array(tl.memory.buffer, ptr, len).set(new Uint8Array(buffer));
     inst = tl.tlottie_new(ptr, len) >>> 0;
   } finally {
-    tl.tlottie_free(ptr, len);   // tlottie_new copies what it needs; the input is never kept
+    tl.tlottie_free(ptr, len); // tlottie_new copies what it needs; the input is never kept
   }
-  if (!inst) throw new Error('LOTTIE_OPEN: tlottie_new returned null');
+  if (!inst) throw new Error("LOTTIE_OPEN: tlottie_new returned null");
 
-  const width      = tl.tlottie_width(inst);
-  const height     = tl.tlottie_height(inst);
+  const width = tl.tlottie_width(inst);
+  const height = tl.tlottie_height(inst);
   const frameCount = tl.tlottie_frame_count(inst);
-  const frameRate  = tl.tlottie_frame_rate(inst);
-  if (!(width > 0 && height > 0 && frameCount > 0 && Number.isFinite(frameRate) && frameRate > 0)) {
+  const frameRate = tl.tlottie_frame_rate(inst);
+  if (!(
+    width > 0 &&
+    height > 0 &&
+    frameCount > 0 &&
+    Number.isFinite(frameRate) &&
+    frameRate > 0
+  )) {
     tl.tlottie_drop(inst);
-    throw new Error('LOTTIE_OPEN: animation has no usable size, frames or frame rate');
+    throw new Error(
+      "LOTTIE_OPEN: animation has no usable size, frames or frame rate",
+    );
   }
 
   const handle = _lottieNextHandle++;
@@ -110,30 +128,38 @@ async function lottieOpen(buffer) {
 // from a previous frame; the copy lands in it, so steady-state playback allocates nothing per frame.
 async function lottieRender({ handle, frame, width, height, recycle }) {
   const entry = _lottie.get(handle);
-  if (!entry) throw new Error('LOTTIE_FRAME: unknown instance');
+  if (!entry) throw new Error("LOTTIE_FRAME: unknown instance");
   // tlottie takes u32 sizes; anything else would wrap silently at the wasm boundary.
-  if (!Number.isInteger(width) || !Number.isInteger(height) ||
-      width < 1 || height < 1 || width > 0xFFFFFFFF || height > 0xFFFFFFFF)
-    throw new Error('LOTTIE_FRAME: bad render size');
-  if (typeof frame !== 'number' || !Number.isFinite(frame))
-    throw new Error('LOTTIE_FRAME: bad frame');
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 1 ||
+    height < 1 ||
+    width > 0xffffffff ||
+    height > 0xffffffff
+  )
+    throw new Error("LOTTIE_FRAME: bad render size");
+  if (typeof frame !== "number" || !Number.isFinite(frame))
+    throw new Error("LOTTIE_FRAME: bad frame");
 
   const tl = await loadTlottie();
   // The instance may have been closed while the module was loading (or by a concurrent failure).
-  if (_lottie.get(handle) !== entry) throw new Error('LOTTIE_FRAME: unknown instance');
+  if (_lottie.get(handle) !== entry)
+    throw new Error("LOTTIE_FRAME: unknown instance");
 
   const f = Math.min(Math.max(frame, 0), entry.frameCount - 1);
-  const ptr = tl.tlottie_render(entry.inst, f, width, height, 1) >>> 0;   // antialias on
+  const ptr = tl.tlottie_render(entry.inst, f, width, height, 1) >>> 0; // antialias on
   if (!ptr) {
     lottieDrop(handle);
-    throw new Error('LOTTIE_FRAME: tlottie_render returned null');
+    throw new Error("LOTTIE_FRAME: tlottie_render returned null");
   }
 
   const bytes = width * height * 4;
-  const mem = tl.memory.buffer;                       // re-derived: never cached across calls
-  if (ptr + bytes > mem.byteLength) {                  // cannot happen with a sound module; do not read OOB views
+  const mem = tl.memory.buffer; // re-derived: never cached across calls
+  if (ptr + bytes > mem.byteLength) {
+    // cannot happen with a sound module; do not read OOB views
     lottieDrop(handle);
-    throw new Error('LOTTIE_FRAME: render pointer out of range');
+    throw new Error("LOTTIE_FRAME: render pointer out of range");
   }
   // Copy out of linear memory immediately; the instance overwrites this buffer on the next render.
   const src = new Uint8Array(mem, ptr, bytes);
@@ -153,23 +179,33 @@ async function lottieRender({ handle, frame, width, height, recycle }) {
 // Drains a ReadableStream<Uint8Array> into a single Uint8Array.
 async function collectBytes(readable) {
   const chunks = [];
-  await readable.pipeTo(new WritableStream({
-    write(chunk) { chunks.push(chunk); },
-  }));
+  await readable.pipeTo(
+    new WritableStream({
+      write(chunk) {
+        chunks.push(chunk);
+      },
+    }),
+  );
   const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
   let off = 0;
-  for (const c of chunks) { out.set(c, off); off += c.length; }
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
   return out;
 }
 
 // Single pipeThrough chain: source -> TextEncoderStream -> CompressionStream.
 function compress(str) {
   const source = new ReadableStream({
-    start(controller) { controller.enqueue(str); controller.close(); },
+    start(controller) {
+      controller.enqueue(str);
+      controller.close();
+    },
   });
   const compressed = source
     .pipeThrough(new TextEncoderStream())
-    .pipeThrough(new CompressionStream('deflate-raw'));
+    .pipeThrough(new CompressionStream("deflate-raw"));
   return collectBytes(compressed);
 }
 
@@ -181,18 +217,24 @@ async function decompressToTextCapped(bytes, maxBytes) {
   const limiter = new TransformStream({
     transform(chunk, ctl) {
       total += chunk.byteLength;
-      if (total > maxBytes) { ctl.error(new Error('TEXT_TOO_LARGE')); return; }
+      if (total > maxBytes) {
+        ctl.error(new Error("TEXT_TOO_LARGE"));
+        return;
+      }
       ctl.enqueue(chunk);
     },
   });
   const source = new ReadableStream({
-    start(controller) { controller.enqueue(bytes); controller.close(); },
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
   });
   const stream = source
-    .pipeThrough(new DecompressionStream('deflate-raw'))
+    .pipeThrough(new DecompressionStream("deflate-raw"))
     .pipeThrough(limiter)
     .pipeThrough(new TextDecoderStream());
-  let text = '';
+  let text = "";
   for await (const chunk of stream) text += chunk;
   return text;
 }
@@ -208,7 +250,10 @@ const _textDecoder = new TextDecoder();
 
 function decodePubKey(b64) {
   let key = _pubKeyCache.get(b64);
-  if (!key) { key = Uint8Array.fromBase64(b64); _pubKeyCache.set(b64, key); }
+  if (!key) {
+    key = Uint8Array.fromBase64(b64);
+    _pubKeyCache.set(b64, key);
+  }
   return key;
 }
 
@@ -222,8 +267,11 @@ let _cachedDecrypter = null;
 // byte buffer is zeroed here, even when the constructor throws.
 function newDecrypterFromIdentityLine(identityLine) {
   const identityBytes = new TextEncoder().encode(identityLine);
-  try { return new AgePqDecryptor(identityBytes); }
-  finally { identityBytes.fill(0); }
+  try {
+    return new AgePqDecryptor(identityBytes);
+  } finally {
+    identityBytes.fill(0);
+  }
 }
 
 // Bumped on RELOCK so in-flight verifyAndDecrypt() / encrypt calls can detect stale work.
@@ -239,9 +287,9 @@ let _signKeyVerifiedB64 = null;
 // Validates the signed-file layout parameters shared by verify and sign.
 // Returns where the hint starts and the total header length in front of the ciphertext.
 function sigLayout({ fileOffset, sigByteLen, pubkeyHintLen }, opName) {
-  if (typeof sigByteLen !== 'number' || sigByteLen < 1)
+  if (typeof sigByteLen !== "number" || sigByteLen < 1)
     throw new Error(`${opName}: sigByteLen must be a positive number`);
-  if (typeof pubkeyHintLen !== 'number' || pubkeyHintLen < 1)
+  if (typeof pubkeyHintLen !== "number" || pubkeyHintLen < 1)
     throw new Error(`${opName}: pubkeyHintLen must be a positive number`);
   if (!Number.isInteger(fileOffset) || fileOffset < 0 || fileOffset > 16)
     throw new Error(`${opName}: fileOffset invalid`);
@@ -255,7 +303,8 @@ function sigLayout({ fileOffset, sigByteLen, pubkeyHintLen }, opName) {
 // region (zero-copy), so prefix || hint || ciphertext is contiguous.
 // Returns the prefix start offset.
 function stagePrefix(fileBytes, hintStart, prefixBytes, sigByteLen, opName) {
-  if (prefixBytes.length > sigByteLen) throw new Error(`${opName}: prefix too long`);
+  if (prefixBytes.length > sigByteLen)
+    throw new Error(`${opName}: prefix too long`);
   const prefixStart = hintStart - prefixBytes.length;
   fileBytes.set(prefixBytes, prefixStart);
   return prefixStart;
@@ -266,41 +315,59 @@ function stagePrefix(fileBytes, hintStart, prefixBytes, sigByteLen, opName) {
 // Valid but unaddressed messages return not-recipient; success returns plainBytes.
 // Throws NOT_UNLOCKED without a cached identity.
 // fileOffset marks the signature start in fileBuffer (1 = after version), avoiding a slice(1) copy.
-async function verifyAndDecrypt({ fileBuffer, candidateKeysB64,
-                                  prefixBuffer, sigByteLen, pubkeyHintLen, fileOffset = 0, opName }) {
+async function verifyAndDecrypt({
+  fileBuffer,
+  candidateKeysB64,
+  prefixBuffer,
+  sigByteLen,
+  pubkeyHintLen,
+  fileOffset = 0,
+  opName,
+}) {
   if (!fileBuffer || !(fileBuffer instanceof ArrayBuffer))
     throw new Error(`${opName}: fileBuffer must be a transferred ArrayBuffer`);
   if (!Array.isArray(candidateKeysB64) || candidateKeysB64.length === 0)
     throw new Error(`${opName}: candidateKeysB64 must be a non-empty array`);
-  const { hintStart, headerLen: fileHeaderLen } = sigLayout({ fileOffset, sigByteLen, pubkeyHintLen }, opName);
+  const { hintStart, headerLen: fileHeaderLen } = sigLayout(
+    { fileOffset, sigByteLen, pubkeyHintLen },
+    opName,
+  );
   if (fileBuffer.byteLength < fileHeaderLen + 1)
     throw new Error(`${opName}: fileBuffer too short`);
-  if (!_cachedDecrypter)
-    throw new Error('NOT_UNLOCKED');
+  if (!_cachedDecrypter) throw new Error("NOT_UNLOCKED");
   const myEpoch = _lockEpoch;
 
   const fileBytes = new Uint8Array(fileBuffer);
   const hintBytes = fileBytes.subarray(hintStart, hintStart + pubkeyHintLen);
-  const ageBytes  = fileBytes.subarray(hintStart + pubkeyHintLen);
+  const ageBytes = fileBytes.subarray(hintStart + pubkeyHintLen);
 
   // Remove trailing delimiter before key matching.
   // Missing delimiter indicates an invalid hint length.
-  const hintStr      = _textDecoder.decode(hintBytes);
+  const hintStr = _textDecoder.decode(hintBytes);
   // The trailing delimiter must actually be ':' — slice(0, -1) alone would accept any last character.
-  if (!hintStr.endsWith(':')) return { sigValid: false, reason: 'unknown-sender' };
+  if (!hintStr.endsWith(":"))
+    return { sigValid: false, reason: "unknown-sender" };
   const senderKeyB64 = hintStr.slice(0, -1);
 
   // One hint per message → scan runs at most once per attachment.
-  const matchedKeyB64 = candidateKeysB64.find(k => k === senderKeyB64);
-  if (!matchedKeyB64) return { sigValid: false, reason: 'unknown-sender' };
+  const matchedKeyB64 = candidateKeysB64.find((k) => k === senderKeyB64);
+  if (!matchedKeyB64) return { sigValid: false, reason: "unknown-sender" };
 
   // Build prefix || hint || age in place.
   // Move the 4,627-byte signature aside first, then write the <=42-byte prefix into
   // its former region before hint; age bytes remain untouched and no large copy occurs.
-  const prefixBytes = prefixBuffer ? new Uint8Array(prefixBuffer) : new Uint8Array(0);
-  const sigBytes    = fileBytes.slice(fileOffset, fileOffset + sigByteLen);
-  const prefixStart = stagePrefix(fileBytes, hintStart, prefixBytes, sigByteLen, opName);
-  const sigInput    = fileBytes.subarray(prefixStart);
+  const prefixBytes = prefixBuffer
+    ? new Uint8Array(prefixBuffer)
+    : new Uint8Array(0);
+  const sigBytes = fileBytes.slice(fileOffset, fileOffset + sigByteLen);
+  const prefixStart = stagePrefix(
+    fileBytes,
+    hintStart,
+    prefixBytes,
+    sigByteLen,
+    opName,
+  );
+  const sigInput = fileBytes.subarray(prefixStart);
 
   // ── Verify with the single matched key ─────────────────────────────────────
 
@@ -312,10 +379,13 @@ async function verifyAndDecrypt({ fileBuffer, candidateKeysB64,
     // Malformed key or sig — sigValid stays false, but log so a real
     // wasm-call bug (bad arg types, panic, etc.) isn't indistinguishable
     // from an ordinary failed verification.
-    console.error(`[agecord] ${opName}: ml_dsa87_verify threw:`, e?.message ?? e);
+    console.error(
+      `[agecord] ${opName}: ml_dsa87_verify threw:`,
+      e?.message ?? e,
+    );
   }
 
-  if (!sigValid) return { sigValid: false, reason: 'bad-signature' };
+  if (!sigValid) return { sigValid: false, reason: "bad-signature" };
 
   // ── age-decrypt ─────────────────────────────────────────────────────────────
 
@@ -327,14 +397,15 @@ async function verifyAndDecrypt({ fileBuffer, candidateKeysB64,
   try {
     plainBytes = _cachedDecrypter.decrypt(ageBytes);
   } catch (e) {
-    if (/no identity matched/i.test(e?.message ?? '')) return { sigValid: true, reason: 'not-recipient' };
+    if (/no identity matched/i.test(e?.message ?? ""))
+      return { sigValid: true, reason: "not-recipient" };
     throw e;
   }
 
   // Reject plaintext if RELOCK occurred during the in-flight decrypt.
   if (_lockEpoch !== myEpoch) {
     plainBytes.fill(0);
-    throw new Error('NOT_UNLOCKED');
+    throw new Error("NOT_UNLOCKED");
   }
 
   return { sigValid: true, plainBytes };
@@ -348,15 +419,21 @@ self.onmessage = async ({ data }) => {
     // Cache updates are synchronous, so queued VERIFY_DECRYPT[_DECOMPRESS] messages see them
     // before the handler yields. Validate first, then commit to avoid a half-unlocked state.
     // Adopt the received seed as-is; content.js transfers a private 32-byte copy.
-    if (op === 'UNLOCK') {
+    if (op === "UNLOCK") {
       const { identityLine, mldsaSeed } = data;
       let dec;
       try {
-        if (!identityLine || typeof identityLine !== 'string')
-          throw new Error('UNLOCK: identityLine must be a string');
-        if (!(mldsaSeed instanceof Uint8Array) || mldsaSeed.length !== 32 ||
-            mldsaSeed.byteOffset !== 0 || mldsaSeed.buffer.byteLength !== 32)
-          throw new Error('UNLOCK: mldsaSeed must be an exclusive 32-byte Uint8Array');
+        if (!identityLine || typeof identityLine !== "string")
+          throw new Error("UNLOCK: identityLine must be a string");
+        if (
+          !(mldsaSeed instanceof Uint8Array) ||
+          mldsaSeed.length !== 32 ||
+          mldsaSeed.byteOffset !== 0 ||
+          mldsaSeed.buffer.byteLength !== 32
+        )
+          throw new Error(
+            "UNLOCK: mldsaSeed must be an exclusive 32-byte Uint8Array",
+          );
         dec = newDecrypterFromIdentityLine(identityLine);
       } catch (e) {
         if (mldsaSeed instanceof Uint8Array) mldsaSeed.fill(0);
@@ -370,7 +447,7 @@ self.onmessage = async ({ data }) => {
       return;
     }
 
-    if (op === 'RELOCK') {
+    if (op === "RELOCK") {
       _lockEpoch++;
       _cachedDecrypter?.free();
       _cachedDecrypter = null;
@@ -388,19 +465,21 @@ self.onmessage = async ({ data }) => {
     // (outgoing text, so CompressionStream never runs on the main thread - Firefox
     // Xray Vision) takes a string. Returns the COMPLETE signed file
     // [version][signature][hint][age ciphertext]; there is no unsigned output path.
-    if (op === 'ENCRYPT' || op === 'COMPRESS_ENCRYPT') {
+    if (op === "ENCRYPT" || op === "COMPRESS_ENCRYPT") {
       let plainBytes = null;
       let encBytes;
       let sign, fileHeaderLen, hintStart, myEpoch;
       try {
         // Obtain the plaintext holder first so the finally zeroes it on EVERY exit.
-        if (op === 'ENCRYPT') {
+        if (op === "ENCRYPT") {
           if (!(data.buffer instanceof ArrayBuffer))
-            throw new Error('ENCRYPT: buffer must be a transferred ArrayBuffer');
+            throw new Error(
+              "ENCRYPT: buffer must be a transferred ArrayBuffer",
+            );
           plainBytes = new Uint8Array(data.buffer);
         } else {
-          if (typeof data.text !== 'string')
-            throw new Error('COMPRESS_ENCRYPT: text must be a string');
+          if (typeof data.text !== "string")
+            throw new Error("COMPRESS_ENCRYPT: text must be a string");
           plainBytes = await compress(data.text);
         }
 
@@ -410,29 +489,38 @@ self.onmessage = async ({ data }) => {
 
         // `sign` is mandatory. Re-validate every field; never trust the sender.
         sign = data.sign;
-        if (!sign || typeof sign !== 'object')
+        if (!sign || typeof sign !== "object")
           throw new Error(`${op}: sign context required`);
         if (!(sign.prefixBuffer instanceof ArrayBuffer))
           throw new Error(`${op}: sign.prefixBuffer must be an ArrayBuffer`);
-        if (!Number.isInteger(sign.sigByteLen) || !Number.isInteger(sign.pubkeyHintLen))
+        if (
+          !Number.isInteger(sign.sigByteLen) ||
+          !Number.isInteger(sign.pubkeyHintLen)
+        )
           throw new Error(`${op}: sign layout lengths must be integers`);
-        if (typeof sign.senderPubKeyB64 !== 'string' ||
-            !/^[A-Za-z0-9+/]+=*$/.test(sign.senderPubKeyB64) ||
-            sign.senderPubKeyB64.length + 1 !== sign.pubkeyHintLen)
+        if (
+          typeof sign.senderPubKeyB64 !== "string" ||
+          !/^[A-Za-z0-9+/]+=*$/.test(sign.senderPubKeyB64) ||
+          sign.senderPubKeyB64.length + 1 !== sign.pubkeyHintLen
+        )
           throw new Error(`${op}: bad senderPubKeyB64`);
         if (sign.fileOffset !== 1)
           throw new Error(`${op}: fileOffset must be 1`);
-        if (!Number.isInteger(sign.version) || sign.version < 0 || sign.version > 255)
+        if (
+          !Number.isInteger(sign.version) ||
+          sign.version < 0 ||
+          sign.version > 255
+        )
           throw new Error(`${op}: bad version`);
         ({ hintStart, headerLen: fileHeaderLen } = sigLayout(sign, op));
         if (sign.prefixBuffer.byteLength > sign.sigByteLen)
           throw new Error(`${op}: prefix too long`);
 
         // Fail fast; re-checked right before signing.
-        if (!_signSeed) throw new Error('NOT_UNLOCKED');
+        if (!_signSeed) throw new Error("NOT_UNLOCKED");
 
         myEpoch = _lockEpoch;
-        if (!recipients.every(r => typeof r === 'string'))
+        if (!recipients.every((r) => typeof r === "string"))
           throw new Error(`${op}: recipients must be strings`);
         encBytes = age_pq_encrypt(recipients, plainBytes);
       } finally {
@@ -446,51 +534,90 @@ self.onmessage = async ({ data }) => {
       encBytes = null;
 
       // NO await from here to the sign call: nothing can relock or replace the seed in between.
-      if (_lockEpoch !== myEpoch || !_signSeed) throw new Error('NOT_UNLOCKED');
+      if (_lockEpoch !== myEpoch || !_signSeed) throw new Error("NOT_UNLOCKED");
       if (_signKeyVerifiedB64 !== sign.senderPubKeyB64) {
         const derived = ml_dsa87_verifying_key_from_seed(_signSeed);
         if (derived.toBase64() !== sign.senderPubKeyB64)
-          throw new Error('SIGNING_KEY_MISMATCH');
+          throw new Error("SIGNING_KEY_MISMATCH");
         _signKeyVerifiedB64 = sign.senderPubKeyB64;
       }
 
       // Assemble in place: hint straight into the buffer, prefix staged in the
       // (still unused) signature field, then sign prefix || hint || ciphertext.
-      const hintStr = sign.senderPubKeyB64 + ':';
+      const hintStr = sign.senderPubKeyB64 + ":";
       const { read, written } = new TextEncoder().encodeInto(
-        hintStr, out.subarray(hintStart, hintStart + sign.pubkeyHintLen));
+        hintStr,
+        out.subarray(hintStart, hintStart + sign.pubkeyHintLen),
+      );
       if (read !== hintStr.length || written !== sign.pubkeyHintLen)
         throw new Error(`${op}: hint encoding failed`);
-      const prefixStart = stagePrefix(out, hintStart, new Uint8Array(sign.prefixBuffer),
-                                      sign.sigByteLen, op);
+      const prefixStart = stagePrefix(
+        out,
+        hintStart,
+        new Uint8Array(sign.prefixBuffer),
+        sign.sigByteLen,
+        op,
+      );
       const sig = ml_dsa87_sign(_signSeed, out.subarray(prefixStart));
       if (sig.length !== sign.sigByteLen)
         throw new Error(`${op}: unexpected signature length`);
       out[0] = sign.version;
       out.set(sig, sign.fileOffset); // overwrites the staged prefix
 
-      self.postMessage({ op: `${op}_RESULT`, id, buffer: out.buffer }, [out.buffer]);
+      self.postMessage({ op: `${op}_RESULT`, id, buffer: out.buffer }, [
+        out.buffer,
+      ]);
       return;
     }
 
     // VERIFY_DECRYPT: signed media, raw bytes back (no decompress / UTF-8 decode).
     // VERIFY_DECRYPT_DECOMPRESS: signed text, decompressed + UTF-8 decoded.
-    if (op === 'VERIFY_DECRYPT' || op === 'VERIFY_DECRYPT_DECOMPRESS') {
-      const { fileBuffer, candidateKeysB64, prefixBuffer, sigByteLen, pubkeyHintLen, fileOffset } = data;
-      const result = await verifyAndDecrypt({ fileBuffer, candidateKeysB64,
-                                              prefixBuffer, sigByteLen, pubkeyHintLen, fileOffset, opName: op });
+    if (op === "VERIFY_DECRYPT" || op === "VERIFY_DECRYPT_DECOMPRESS") {
+      const {
+        fileBuffer,
+        candidateKeysB64,
+        prefixBuffer,
+        sigByteLen,
+        pubkeyHintLen,
+        fileOffset,
+      } = data;
+      const result = await verifyAndDecrypt({
+        fileBuffer,
+        candidateKeysB64,
+        prefixBuffer,
+        sigByteLen,
+        pubkeyHintLen,
+        fileOffset,
+        opName: op,
+      });
       const resultOp = `${op}_RESULT`;
-      if (!result.sigValid || result.reason === 'not-recipient') {
-        self.postMessage({ op: resultOp, id, sigValid: result.sigValid, reason: result.reason });
+      if (!result.sigValid || result.reason === "not-recipient") {
+        self.postMessage({
+          op: resultOp,
+          id,
+          sigValid: result.sigValid,
+          reason: result.reason,
+        });
         return;
       }
-      if (op === 'VERIFY_DECRYPT') {
-        self.postMessage({ op: resultOp, id, sigValid: true, buffer: result.plainBytes.buffer }, [result.plainBytes.buffer]);
+      if (op === "VERIFY_DECRYPT") {
+        self.postMessage(
+          {
+            op: resultOp,
+            id,
+            sigValid: true,
+            buffer: result.plainBytes.buffer,
+          },
+          [result.plainBytes.buffer],
+        );
         return;
       }
       let plaintext;
       try {
-        plaintext = await decompressToTextCapped(result.plainBytes, TEXT_MAX_PLAINTEXT_BYTES);
+        plaintext = await decompressToTextCapped(
+          result.plainBytes,
+          TEXT_MAX_PLAINTEXT_BYTES,
+        );
       } finally {
         result.plainBytes.fill(0);
       }
@@ -500,25 +627,33 @@ self.onmessage = async ({ data }) => {
 
     // Lottie stickers. The JSON arrives as a transferred ArrayBuffer; frames leave as transferred
     // RGBA copies. LOTTIE_CLOSE is fire-and-forget (no `id`).
-    if (op === 'LOTTIE_OPEN') {
+    if (op === "LOTTIE_OPEN") {
       const info = await lottieOpen(data.buffer);
-      self.postMessage({ op: 'LOTTIE_OPEN_RESULT', id, ...info });
+      self.postMessage({ op: "LOTTIE_OPEN_RESULT", id, ...info });
       return;
     }
 
-    if (op === 'LOTTIE_FRAME') {
+    if (op === "LOTTIE_FRAME") {
       const buffer = await lottieRender(data);
-      self.postMessage({ op: 'LOTTIE_FRAME_RESULT', id, width: data.width, height: data.height, buffer }, [buffer]);
+      self.postMessage(
+        {
+          op: "LOTTIE_FRAME_RESULT",
+          id,
+          width: data.width,
+          height: data.height,
+          buffer,
+        },
+        [buffer],
+      );
       return;
     }
 
-    if (op === 'LOTTIE_CLOSE') {
+    if (op === "LOTTIE_CLOSE") {
       if (Number.isInteger(data.handle)) lottieDrop(data.handle);
       return;
     }
 
-    self.postMessage({ op: 'ERROR', id, error: `Unknown op: ${op}` });
-
+    self.postMessage({ op: "ERROR", id, error: `Unknown op: ${op}` });
   } catch (e) {
     const message = e?.message ?? String(e);
     if (id === undefined) {
@@ -532,4 +667,4 @@ self.onmessage = async ({ data }) => {
 };
 
 // Signal readiness after registering onmessage so buffered messages can flush.
-self.postMessage({ op: 'WORKER_READY' });
+self.postMessage({ op: "WORKER_READY" });
