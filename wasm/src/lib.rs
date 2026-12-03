@@ -87,7 +87,7 @@ mod vault {
         output_len: usize,
     ) -> Result<Vec<u8>, JsError> {
         use argon2::{Algorithm, Argon2, Params, Version};
-        use zeroize::Zeroizing;
+        use zeroize::{Zeroize, Zeroizing};
 
         let password = Zeroizing::new(password);
         let salt = Zeroizing::new(salt);
@@ -95,12 +95,13 @@ mod vault {
             .map_err(|e| JsError::new(&format!("argon2id: invalid params: {e}")))?;
         let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
         let mut out = vec![0u8; output_len];
-        let result = argon2
-            .hash_password_into(&password, &salt, &mut out)
-            .map_err(|e| JsError::new(&format!("argon2id: hashing failed: {e}")));
+        let result = argon2.hash_password_into(&password, &salt, &mut out);
         drop(password);
         drop(salt); // hashing is done with these; zero them now via Zeroizing's Drop
-        result?;
+        if let Err(e) = result {
+            out.zeroize(); // never leave a partially written derived key behind
+            return Err(JsError::new(&format!("argon2id: hashing failed: {e}")));
+        }
         Ok(out)
     }
 }
@@ -119,7 +120,14 @@ mod age_pq {
             .map_err(|e| JsError::new(&format!("{who}: invalid age1pq1 recipient: {e}")))
     }
 
-    fn parse_identity(s: &str, who: &str) -> Result<age::pq::Identity, JsError> {
+    /// Parses an identity from its UTF-8 bytes. The input buffer is zeroed on return
+    /// (on success and on every error path).
+    fn parse_identity(identity: Vec<u8>, who: &str) -> Result<age::pq::Identity, JsError> {
+        use zeroize::Zeroizing;
+
+        let identity = Zeroizing::new(identity);
+        let s = core::str::from_utf8(&identity)
+            .map_err(|_| JsError::new(&format!("{who}: identity is not valid UTF-8")))?;
         s.trim()
             .parse::<age::pq::Identity>()
             .map_err(|e| JsError::new(&format!("{who}: invalid AGE-SECRET-KEY-PQ-1 identity: {e}")))
@@ -137,9 +145,11 @@ mod age_pq {
             .to_owned()
     }
 
-    /// Derive the `age1pq1...` recipient (public key) from an identity string.
+    /// Derive the `age1pq1...` recipient (public key) from an identity.
+    /// `identity`: the UTF-8 bytes of the `AGE-SECRET-KEY-PQ-1...` string. The buffer
+    /// is zeroed on the WASM side once parsed.
     #[wasm_bindgen]
-    pub fn age_pq_identity_to_recipient(identity: &str) -> Result<String, JsError> {
+    pub fn age_pq_identity_to_recipient(identity: Vec<u8>) -> Result<String, JsError> {
         let identity = parse_identity(identity, "age_pq_identity_to_recipient")?;
         Ok(identity.to_public().to_string())
     }
@@ -197,9 +207,10 @@ mod age_pq {
 
     #[wasm_bindgen]
     impl AgePqDecryptor {
-        /// Parse an `AGE-SECRET-KEY-PQ-1...` identity string.
+        /// Parse an identity given as the UTF-8 bytes of an `AGE-SECRET-KEY-PQ-1...`
+        /// string. The buffer is zeroed on the WASM side once parsed.
         #[wasm_bindgen(constructor)]
-        pub fn new(identity: &str) -> Result<AgePqDecryptor, JsError> {
+        pub fn new(identity: Vec<u8>) -> Result<AgePqDecryptor, JsError> {
             Ok(AgePqDecryptor {
                 identity: parse_identity(identity, "AgePqDecryptor")?,
             })
@@ -225,11 +236,13 @@ mod age_pq {
                     DecryptError::NoMatchingKeys => JsError::new(ERR_NO_IDENTITY),
                     _ => JsError::new("age_pq_decrypt: decryption failed"),
                 })?;
-            let mut out = Vec::with_capacity(ciphertext.len());
-            reader.read_to_end(&mut out).map_err(|_| {
+            // A later chunk can fail authentication after earlier chunks were already
+            // decrypted into `out`; `Zeroizing` scrubs that partial plaintext on error.
+            let mut out = zeroize::Zeroizing::new(Vec::with_capacity(ciphertext.len()));
+            reader.read_to_end(&mut *out).map_err(|_| {
                 JsError::new("age_pq_decrypt: decryption failed (wrong key or corrupted data)")
             })?;
-            Ok(out)
+            Ok(std::mem::take(&mut *out))
         }
     }
 }
