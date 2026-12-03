@@ -5,16 +5,18 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <title>Import Contacts – Agecord</title>
-  <link rel="stylesheet" href="popup.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <title>Import Contacts – Agecord</title>
+    <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
 
-  <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="seal-rim" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/>
@@ -32,26 +34,27 @@
     </defs>
   </svg>
 
-  <main class="page page-center">
-    <div class="page-card">
-      <div class="hero">
-        <span class="seal seal-lg" id="seal" aria-hidden="true">
+    <main class="page page-center">
+        <div class="page-card">
+            <div class="hero">
+                <span class="seal seal-lg" id="seal" aria-hidden="true">
           <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
           <svg class="ic glyph g-closed"><use href="#i-upload"/></svg>
           <svg class="ic glyph g-open"><use href="#i-check"/></svg>
           <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
         </span>
-        <h1>Import contacts</h1>
-        <p>Select your <strong>Agecord</strong> contacts backup.</p>
-      </div>
+                <h1>Import contacts</h1>
+                <p>Select your <strong>Agecord</strong> contacts backup.</p>
+            </div>
 
-      <label class="btn btn-block">
+            <label class="btn btn-block">
         Choose file
         <input id="f" class="sr-only" type="file" accept=".json,application/json">
       </label>
-      <div id="status" class="status" role="status" aria-live="polite"></div>
-    </div>
-  </main>
-  <script type="module" src="import-helper.js"></script>
+            <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+    </main>
+    <script type="module" src="import-helper.js"></script>
 </body>
+
 </html>
