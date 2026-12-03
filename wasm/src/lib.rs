@@ -72,7 +72,7 @@ mod vault {
 
     // ─── Argon2id ─────────────────────────────────────────────────────────────────
 
-    /// Derive a key with Argon2id (raw KDF, not PHC string).
+    /// Derive a key with Argon2id (raw KDF).
     /// - `m_cost`: memory in KiB (e.g. 65536 = 64 MiB)
     /// - `t_cost`: iterations (e.g. 3)
     /// - `p_cost`: parallelism (e.g. 4)
@@ -126,7 +126,7 @@ mod age_pq {
     }
 
     /// Generate a new post-quantum age identity.
-    /// Returns the `AGE-SECRET-KEY-PQ-1…` string.
+    /// Returns the `AGE-SECRET-KEY-PQ-1...` string.
     #[wasm_bindgen]
     pub fn age_pq_generate_identity() -> String {
         use age::secrecy::ExposeSecret;
@@ -137,21 +137,21 @@ mod age_pq {
             .to_owned()
     }
 
-    /// Derive the `age1pq1…` recipient (public key) from an identity string.
+    /// Derive the `age1pq1...` recipient (public key) from an identity string.
     #[wasm_bindgen]
     pub fn age_pq_identity_to_recipient(identity: &str) -> Result<String, JsError> {
         let identity = parse_identity(identity, "age_pq_identity_to_recipient")?;
         Ok(identity.to_public().to_string())
     }
 
-    /// Check that `recipient` is a valid `age1pq1…` key (Bech32 checksum, length and
+    /// Check that `recipient` is a valid `age1pq1...` key (Bech32 checksum, length and
     /// key validity). Throws if it is not.
     #[wasm_bindgen]
     pub fn age_pq_validate_recipient(recipient: &str) -> Result<(), JsError> {
         parse_recipient(recipient, "age_pq_validate_recipient").map(|_| ())
     }
 
-    /// Encrypt `plaintext` to one or more `age1pq1…` recipients.
+    /// Encrypt `plaintext` to one or more `age1pq1...` recipients.
     /// Returns the binary age file.
     #[wasm_bindgen]
     pub fn age_pq_encrypt(recipients: Vec<String>, plaintext: &[u8]) -> Result<Vec<u8>, JsError> {
@@ -197,7 +197,7 @@ mod age_pq {
 
     #[wasm_bindgen]
     impl AgePqDecryptor {
-        /// Parse an `AGE-SECRET-KEY-PQ-1…` identity string.
+        /// Parse an `AGE-SECRET-KEY-PQ-1...` identity string.
         #[wasm_bindgen(constructor)]
         pub fn new(identity: &str) -> Result<AgePqDecryptor, JsError> {
             Ok(AgePqDecryptor {
@@ -240,7 +240,7 @@ mod dsa {
     use wasm_bindgen::prelude::*;
 
     // ─── ML-DSA-87 ────────────────────────────────────────────────────────────────
-    // Key sizes (ml-dsa 0.1.1 actual values):
+    // Key sizes (ml-dsa 0.1.1+ actual values):
     //   Seed (canonical private key): 32 bytes
     //   VerifyingKey:                 2592 bytes
     //   Signature:                    4627 bytes
