@@ -1304,7 +1304,7 @@ document.getElementById('form-setup').addEventListener('submit', async e => {
   try {
     await assertNoExistingIdentity();
     const identity  = age_pq_generate_identity();
-    const recipient = age_pq_identity_to_recipient(identity);
+    const recipient = ageRecipientFromIdentity(identity);
 
     // Generate ML-DSA-87 keypair for message authentication.
     // Store only the 32-byte seed; derive verifying key on unlock.
@@ -1469,7 +1469,7 @@ document.getElementById('form-import').addEventListener('submit', async e => {
 
     const identity  = lines[0];
     let recipient;
-    try { recipient = age_pq_identity_to_recipient(identity); }
+    try { recipient = ageRecipientFromIdentity(identity); }
     catch {
       throw fieldError('import-blob',
         'Decrypted content is not a valid age identity (expected AGE-SECRET-KEY-PQ-1…).');
@@ -3059,6 +3059,15 @@ function mldsaPubB64FromSeedLine(line) {
   finally { seed.fill(0); }
 }
 
+// The age1pq1... recipient for an "AGE-SECRET-KEY-PQ-1..." identity string. The WASM
+// function takes the identity as UTF-8 bytes and zeroes its own copy after parsing. The
+// JS-side byte buffer is zeroed here, even when the call throws.
+function ageRecipientFromIdentity(identity) {
+  const identityBytes = new TextEncoder().encode(identity);
+  try { return age_pq_identity_to_recipient(identityBytes); }
+  finally { identityBytes.fill(0); }
+}
+
 // Anything other than the boolean false counts as true.
 const cleanBool = v => v !== false;
 
@@ -3068,7 +3077,7 @@ async function deriveSelfRecipient(identityBlob) {
   await cryptoReady;
   const lines = identityBlob.split('\n');
   if (!lines[1]?.startsWith('mldsa87seed:')) throw new Error('Identity has no ML-DSA-87 seed.');
-  const agecordRecipient = age_pq_identity_to_recipient(lines[0]);
+  const agecordRecipient = ageRecipientFromIdentity(lines[0]);
   return agecordRecipient + ';mldsa87:' + mldsaPubB64FromSeedLine(lines[1]);
 }
 
