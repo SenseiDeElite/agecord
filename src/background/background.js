@@ -13,20 +13,22 @@
 // Message decryption runs in content script (file-crypto-worker.js);
 // browser.storage.session stores transient unlock state securely.
 
-'use strict';
+"use strict";
 
-import { init as _rustcryptoInit, xchacha20poly1305_encrypt }
-  from '../lib/agecord-vault.min.js';
+import {
+  init as _rustcryptoInit,
+  xchacha20poly1305_encrypt,
+} from "../lib/agecord-vault.min.js";
 
 // init() is idempotent. Fire it immediately so WASM is ready before any message
 // arrives, but service workers forbid top-level await — store the Promise instead.
 const _wasmReady = _rustcryptoInit();
 
-let _identity          = null;
-let _contactsKeyBytes  = null; // raw Uint8Array, derived by popup's crypto-worker
-let _contacts          = {};
-let _agecordRecipient      = null;
-let _globalOn          = true; // owned here; copied in from the popup
+let _identity = null;
+let _contactsKeyBytes = null; // raw Uint8Array, derived by popup's crypto-worker
+let _contacts = {};
+let _agecordRecipient = null;
+let _globalOn = true; // owned here; copied in from the popup
 
 // Restrict storage.local to trusted contexts.
 // The promise starts at module load (service workers forbid top-level
@@ -34,11 +36,11 @@ let _globalOn          = true; // owned here; copied in from the popup
 (async () => {
   try {
     const area = browser.storage.local;
-    if (typeof area.setAccessLevel !== 'function') return false;   // feature absent
-    await area.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+    if (typeof area.setAccessLevel !== "function") return false; // feature absent
+    await area.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
     return true;
   } catch (e) {
-    console.info('[agecord] storage.local setAccessLevel failed:', e?.message);
+    console.info("[agecord] storage.local setAccessLevel failed:", e?.message);
     return false;
   }
 })();
@@ -47,8 +49,8 @@ let _globalOn          = true; // owned here; copied in from the popup
 let _epoch = 0;
 
 // ─── Base64 helpers ───────────────────────────────────────────────────────────
-const toB64   = bytes => bytes.toBase64();
-const fromB64 = b64   => Uint8Array.fromBase64(b64);
+const toB64 = (bytes) => bytes.toBase64();
+const fromB64 = (b64) => Uint8Array.fromBase64(b64);
 
 // ─── XChaCha20-Poly1305 helpers ───────────────────────────────────────────────
 
@@ -65,22 +67,24 @@ const fromB64 = b64   => Uint8Array.fromBase64(b64);
 // ML-DSA-87 signing key is rebuilt from seed per call.
 
 function getMldsaSeed(identityBlob) {
-  const line = identityBlob.split('\n')[1] ?? '';
-  if (!line.startsWith('mldsa87seed:')) throw new Error('No ML-DSA-87 seed in identity blob');
-  return fromB64(line.slice('mldsa87seed:'.length));
+  const line = identityBlob.split("\n")[1] ?? "";
+  if (!line.startsWith("mldsa87seed:"))
+    throw new Error("No ML-DSA-87 seed in identity blob");
+  return fromB64(line.slice("mldsa87seed:".length));
 }
 
 // ─── Contacts encryption ──────────────────────────────────────────────────────
 
-const ENVELOPE_VER      = 0x01;
-const ENVELOPE_HDR_LEN  = 1;
+const ENVELOPE_VER = 0x01;
+const ENVELOPE_HDR_LEN = 1;
 
 function encryptContacts(jsonStr) {
-  if (!_contactsKeyBytes) throw new Error('Contacts key not available — extension locked.');
-  const plaintext   = new TextEncoder().encode(jsonStr);
+  if (!_contactsKeyBytes)
+    throw new Error("Contacts key not available — extension locked.");
+  const plaintext = new TextEncoder().encode(jsonStr);
   const noncePlusCt = xchacha20poly1305_encrypt(_contactsKeyBytes, plaintext);
-  const envelope    = new Uint8Array(ENVELOPE_HDR_LEN + noncePlusCt.length);
-  envelope[0]       = ENVELOPE_VER;
+  const envelope = new Uint8Array(ENVELOPE_HDR_LEN + noncePlusCt.length);
+  envelope[0] = ENVELOPE_VER;
   envelope.set(noncePlusCt, ENVELOPE_HDR_LEN);
   return toB64(envelope);
 }
@@ -92,7 +96,14 @@ function encryptContacts(jsonStr) {
 
 // agecord_contacts_key mirrors _contactsKeyBytes and is written atomically with
 // identity so service-worker wake cannot restore them independently.
-const SESSION_KEYS = ['agecord_unlocked', 'agecord_identity', 'agecord_contacts', 'agecord_recipient', 'agecord_contacts_key', 'agecord_global_on'];
+const SESSION_KEYS = [
+  "agecord_unlocked",
+  "agecord_identity",
+  "agecord_contacts",
+  "agecord_recipient",
+  "agecord_contacts_key",
+  "agecord_global_on",
+];
 
 // Restores identity, contacts, and key from session storage.
 // Discards stale results superseded by RELOCK or a newer UNLOCK.
@@ -104,16 +115,18 @@ async function ensureIdentity() {
     if (_epoch !== myEpoch) return _identity !== null; // superseded mid-read
     if (!d.agecord_unlocked || !d.agecord_identity) return false;
     _identity = d.agecord_identity;
-    if (d.agecord_contacts && typeof d.agecord_contacts === 'object') _contacts = d.agecord_contacts;
+    if (d.agecord_contacts && typeof d.agecord_contacts === "object")
+      _contacts = d.agecord_contacts;
     if (d.agecord_recipient) _agecordRecipient = d.agecord_recipient;
-    if (typeof d.agecord_global_on === 'boolean') _globalOn = d.agecord_global_on;
+    if (typeof d.agecord_global_on === "boolean")
+      _globalOn = d.agecord_global_on;
     if (d.agecord_contacts_key) {
       _contactsKeyBytes?.fill(0);
       _contactsKeyBytes = fromB64(d.agecord_contacts_key);
     }
     return true;
   } catch (e) {
-    console.error('[agecord] ensureIdentity: session read failed:', e?.message);
+    console.error("[agecord] ensureIdentity: session read failed:", e?.message);
     return false;
   }
 }
@@ -126,21 +139,23 @@ async function ensureIdentity() {
 function buildUnlockPayload() {
   if (!_identity) return null;
   try {
-    const identityLine = _identity.split('\n')[0];
+    const identityLine = _identity.split("\n")[0];
     if (!identityLine) {
       // Empty identityLine means malformed identity, not a locked state.
-      console.error('[agecord] buildUnlockPayload: identityLine is empty — identity blob is malformed');
+      console.error(
+        "[agecord] buildUnlockPayload: identityLine is empty — identity blob is malformed",
+      );
     }
     return {
       mldsaSeedB64: toB64(getMldsaSeed(_identity)),
       identityLine,
-      contacts:     _contacts,
+      contacts: _contacts,
       agecordRecipient: _agecordRecipient,
-      globalOn:     _globalOn,
+      globalOn: _globalOn,
     };
   } catch (e) {
     // A malformed blob must not throw out of the callers.
-    console.error('[agecord] buildUnlockPayload failed:', e?.message);
+    console.error("[agecord] buildUnlockPayload failed:", e?.message);
     return null;
   }
 }
@@ -151,14 +166,18 @@ async function sendUnlockToTab(tabId) {
   const payload = buildUnlockPayload();
   if (!payload) return;
   try {
-    await browser.tabs.sendMessage(tabId, { type: 'UNLOCK', ...payload });
+    await browser.tabs.sendMessage(tabId, { type: "UNLOCK", ...payload });
   } catch (e) {
-    console.info(`[agecord] sendUnlockToTab: tab ${tabId} not reachable, will self-heal via its own pull:`, e?.message);
+    console.info(
+      `[agecord] sendUnlockToTab: tab ${tabId} not reachable, will self-heal via its own pull:`,
+      e?.message,
+    );
   }
 }
 
 // Returns all currently-open Discord tabs.
-const getDiscordTabs = () => browser.tabs.query({ url: 'https://discord.com/*' });
+const getDiscordTabs = () =>
+  browser.tabs.query({ url: "https://discord.com/*" });
 
 // Fire-and-forget broadcast for RELOCK and CONTACTS_UPDATED.
 // No retry needed; payloads are not timing-sensitive.
@@ -166,8 +185,14 @@ const getDiscordTabs = () => browser.tabs.query({ url: 'https://discord.com/*' }
 async function broadcastToTabs(payload) {
   const tabs = await getDiscordTabs();
   for (const tab of tabs) {
-    browser.tabs.sendMessage(tab.id, payload)
-      .catch(e => console.info(`[agecord] broadcastToTabs: tab ${tab.id} did not receive ${payload.type}:`, e?.message));
+    browser.tabs
+      .sendMessage(tab.id, payload)
+      .catch((e) =>
+        console.info(
+          `[agecord] broadcastToTabs: tab ${tab.id} did not receive ${payload.type}:`,
+          e?.message,
+        ),
+      );
   }
 }
 
@@ -179,10 +204,10 @@ function handleUnlock(msg, _sender, sendResponse) {
       // State is set directly here (not via ensureIdentity) because the
       // popup is the authoritative source at unlock time — no session read needed.
       _epoch++; // supersede any in-flight ensureIdentity()/RELOCK race
-      _identity     = msg.identity;
-      _contacts     = msg.contacts     ?? _contacts;
+      _identity = msg.identity;
+      _contacts = msg.contacts ?? _contacts;
       _agecordRecipient = msg.agecordRecipient ?? _agecordRecipient;
-      if (typeof msg.globalOn === 'boolean') _globalOn = msg.globalOn;
+      if (typeof msg.globalOn === "boolean") _globalOn = msg.globalOn;
       if (msg.contactsKeyB64) {
         _contactsKeyBytes?.fill(0);
         _contactsKeyBytes = fromB64(msg.contactsKeyB64);
@@ -195,23 +220,36 @@ function handleUnlock(msg, _sender, sendResponse) {
       // agecord_contacts is written separately so an over-quota list
       // drops only the mirror, never the unlock.
       await browser.storage.session.set({
-        agecord_unlocked:  true,
-        agecord_identity:  _identity,
+        agecord_unlocked: true,
+        agecord_identity: _identity,
         agecord_recipient: _agecordRecipient,
         agecord_global_on: _globalOn,
-        ...(_contactsKeyBytes ? { agecord_contacts_key: toB64(_contactsKeyBytes) } : {}),
+        ...(_contactsKeyBytes
+          ? { agecord_contacts_key: toB64(_contactsKeyBytes) }
+          : {}),
       });
       try {
         await browser.storage.session.set({ agecord_contacts: _contacts });
       } catch (e) {
-        console.warn('[agecord] UNLOCK: contacts mirror not stored in session:', e?.message);
-        await browser.storage.session.remove('agecord_contacts').catch(() => {});
+        console.warn(
+          "[agecord] UNLOCK: contacts mirror not stored in session:",
+          e?.message,
+        );
+        await browser.storage.session
+          .remove("agecord_contacts")
+          .catch(() => {});
       }
       if (_epoch !== myEpoch) {
         // Superseded during the write; remove the stale identity from storage.
-        await browser.storage.session.remove(SESSION_KEYS)
-          .catch(e => console.error('[agecord] UNLOCK post-RELOCK cleanup failed:', e?.message));
-        sendResponse({ ok: false, error: 'superseded' });
+        await browser.storage.session
+          .remove(SESSION_KEYS)
+          .catch((e) =>
+            console.error(
+              "[agecord] UNLOCK post-RELOCK cleanup failed:",
+              e?.message,
+            ),
+          );
+        sendResponse({ ok: false, error: "superseded" });
         return;
       }
       // Best-effort push to every open Discord tab. Only load-bearing for
@@ -219,10 +257,10 @@ function handleUnlock(msg, _sender, sendResponse) {
       // loading will get this same state itself via its own boot-time
       // REQUEST_UNLOCK pull, whether or not this push reaches it in time.
       const tabs = await getDiscordTabs();
-      await Promise.all(tabs.map(tab => sendUnlockToTab(tab.id)));
+      await Promise.all(tabs.map((tab) => sendUnlockToTab(tab.id)));
       sendResponse({ ok: true });
     } catch (e) {
-      console.error('[agecord] UNLOCK error:', e?.message);
+      console.error("[agecord] UNLOCK error:", e?.message);
       sendResponse({ ok: false, error: e?.message ?? String(e) });
     }
   })();
@@ -232,7 +270,11 @@ function handleUnlock(msg, _sender, sendResponse) {
 function handlePing(_msg, _sender, sendResponse) {
   (async () => {
     await ensureIdentity();
-    sendResponse({ ok: true, hasContactsKey: _contactsKeyBytes !== null, hasIdentity: _identity !== null });
+    sendResponse({
+      ok: true,
+      hasContactsKey: _contactsKeyBytes !== null,
+      hasIdentity: _identity !== null,
+    });
   })();
   return true;
 }
@@ -242,16 +284,22 @@ function handleRelock(_msg, _sender, sendResponse) {
   _identity = null;
   _contactsKeyBytes?.fill(0);
   _contactsKeyBytes = null;
-  _contacts = {}; _agecordRecipient = null; _globalOn = true;
+  _contacts = {};
+  _agecordRecipient = null;
+  _globalOn = true;
   // Clear session storage before async work so concurrent ensureIdentity() sees
   // agecord_unlocked=false, aborts, and can't restore stale identity after relock.
-  
+
   // The epoch bump above additionally covers reads that already passed that
   // check and are waiting on their own .get() to resolve.
-  browser.storage.session.remove(SESSION_KEYS)
-    .catch(e => console.error('[agecord] RELOCK session clear failed:', e?.message));
-  broadcastToTabs({ type: 'RELOCK' })
-    .catch(e => console.error('[agecord] RELOCK broadcast failed:', e?.message));
+  browser.storage.session
+    .remove(SESSION_KEYS)
+    .catch((e) =>
+      console.error("[agecord] RELOCK session clear failed:", e?.message),
+    );
+  broadcastToTabs({ type: "RELOCK" }).catch((e) =>
+    console.error("[agecord] RELOCK broadcast failed:", e?.message),
+  );
   sendResponse({ ok: true });
   return false;
 }
@@ -262,7 +310,7 @@ function handleReloadDiscordTabs(_msg, _sender, sendResponse) {
       const tabs = await getDiscordTabs();
       for (const t of tabs) browser.tabs.reload(t.id);
     } catch (e) {
-      console.error('[agecord] RELOAD_DISCORD_TABS failed:', e?.message);
+      console.error("[agecord] RELOAD_DISCORD_TABS failed:", e?.message);
     }
   })();
   sendResponse({ ok: true });
@@ -276,12 +324,20 @@ function handleContactsUpdated(msg, _sender, sendResponse) {
       // session write below would be skipped and a later restore would bring
       // back stale values.
       await ensureIdentity();
-      if (!_identity) { sendResponse({ ok: false, error: 'locked' }); return; }
+      if (!_identity) {
+        sendResponse({ ok: false, error: "locked" });
+        return;
+      }
 
-      if (msg.contacts && typeof msg.contacts === 'object' && !Array.isArray(msg.contacts))
+      if (
+        msg.contacts &&
+        typeof msg.contacts === "object" &&
+        !Array.isArray(msg.contacts)
+      )
         _contacts = msg.contacts;
-      if (typeof msg.agecordRecipient === 'string' && msg.agecordRecipient) _agecordRecipient = msg.agecordRecipient;
-      if (typeof msg.globalOn === 'boolean') _globalOn = msg.globalOn;
+      if (typeof msg.agecordRecipient === "string" && msg.agecordRecipient)
+        _agecordRecipient = msg.agecordRecipient;
+      if (typeof msg.globalOn === "boolean") _globalOn = msg.globalOn;
 
       // Sync session storage; re-check _epoch after set() so a RELOCK race
       // cannot resurrect the data.
@@ -294,22 +350,32 @@ function handleContactsUpdated(msg, _sender, sendResponse) {
         try {
           await browser.storage.session.set({ agecord_contacts: _contacts });
         } catch (e) {
-          console.warn('[agecord] CONTACTS_UPDATED: contacts mirror not stored in session:', e?.message);
-          await browser.storage.session.remove('agecord_contacts').catch(() => {});
+          console.warn(
+            "[agecord] CONTACTS_UPDATED: contacts mirror not stored in session:",
+            e?.message,
+          );
+          await browser.storage.session
+            .remove("agecord_contacts")
+            .catch(() => {});
         }
         if (_epoch !== myEpoch) {
           await browser.storage.session.remove(SESSION_KEYS);
         }
       } catch (e) {
-        console.error('[agecord] CONTACTS_UPDATED session sync failed:', e?.message);
+        console.error(
+          "[agecord] CONTACTS_UPDATED session sync failed:",
+          e?.message,
+        );
       }
       broadcastToTabs({
-        type: 'CONTACTS_UPDATED',
-        contacts: _contacts, agecordRecipient: _agecordRecipient, globalOn: _globalOn,
+        type: "CONTACTS_UPDATED",
+        contacts: _contacts,
+        agecordRecipient: _agecordRecipient,
+        globalOn: _globalOn,
       });
       sendResponse({ ok: true });
     } catch (e) {
-      console.error('[agecord] CONTACTS_UPDATED error:', e?.message);
+      console.error("[agecord] CONTACTS_UPDATED error:", e?.message);
       sendResponse({ ok: false, error: e?.message ?? String(e) });
     }
   })();
@@ -323,7 +389,7 @@ function handleEncryptContacts(msg, _sender, sendResponse) {
       await ensureIdentity(); // restore contacts key too if the SW just woke up
       sendResponse({ ok: true, ciphertextB64: encryptContacts(msg.json) });
     } catch (e) {
-      console.error('[agecord] ENCRYPT_CONTACTS error:', e?.message);
+      console.error("[agecord] ENCRYPT_CONTACTS error:", e?.message);
       sendResponse({ ok: false, error: e?.message ?? String(e) });
     }
   })();
@@ -337,12 +403,18 @@ function handleRequestUnlock(_msg, _sender, sendResponse) {
   (async () => {
     try {
       const hasIdentity = await ensureIdentity();
-      if (!hasIdentity) { sendResponse({ ok: false }); return; }
+      if (!hasIdentity) {
+        sendResponse({ ok: false });
+        return;
+      }
       const payload = buildUnlockPayload();
-      if (!payload) { sendResponse({ ok: false }); return; }
+      if (!payload) {
+        sendResponse({ ok: false });
+        return;
+      }
       sendResponse({ ok: true, ...payload });
     } catch (e) {
-      console.error('[agecord] REQUEST_UNLOCK error:', e?.message);
+      console.error("[agecord] REQUEST_UNLOCK error:", e?.message);
       sendResponse({ ok: false, error: e?.message ?? String(e) });
     }
   })();
@@ -350,35 +422,35 @@ function handleRequestUnlock(_msg, _sender, sendResponse) {
 }
 
 const handlers = {
-  __proto__:            null, // no inherited keys (toString, constructor, …) as handler names
-  UNLOCK:               handleUnlock,
-  PING:                 handlePing,
-  RELOCK:               handleRelock,
-  RELOAD_DISCORD_TABS:  handleReloadDiscordTabs,
-  CONTACTS_UPDATED:     handleContactsUpdated,
-  ENCRYPT_CONTACTS:     handleEncryptContacts,
-  REQUEST_UNLOCK:       handleRequestUnlock,
+  __proto__: null, // no inherited keys (toString, constructor, …) as handler names
+  UNLOCK: handleUnlock,
+  PING: handlePing,
+  RELOCK: handleRelock,
+  RELOAD_DISCORD_TABS: handleReloadDiscordTabs,
+  CONTACTS_UPDATED: handleContactsUpdated,
+  ENCRYPT_CONTACTS: handleEncryptContacts,
+  REQUEST_UNLOCK: handleRequestUnlock,
 };
 
 // ─── Sender policy ────────────────────────────────────────────────────────────
 
- // runtime.onMessage is limited to this extension's contexts; external senders
+// runtime.onMessage is limited to this extension's contexts; external senders
 // use onMessageExternal. Enforce explicit sender policies because content
 // scripts on discord.com process untrusted input.
 
 // Default-deny: each type requires a handler and a SENDER_POLICY entry.
 // Null-prototype tables prevent inherited keys such as "toString" and "__proto__".
 
-const POPUP_URL = browser.runtime.getURL('popup/popup.html');
-const DISCORD_ORIGIN = 'https://discord.com';
+const POPUP_URL = browser.runtime.getURL("popup/popup.html");
+const DISCORD_ORIGIN = "https://discord.com";
 
 // Exact page match, ignoring query/hash. popup/import-helper.html is excluded.
 // Compared via href rather than origin: moz-/chrome-extension: origins are opaque per the URL Standard.
 const isPopup = (sender) => {
-  const u = URL.parse(sender?.url ?? '');
+  const u = URL.parse(sender?.url ?? "");
   if (!u) return false;
-  u.search = '';
-  u.hash = '';
+  u.search = "";
+  u.hash = "";
   return u.href === POPUP_URL;
 };
 
@@ -391,24 +463,26 @@ const isDiscordTopFrame = (sender) =>
   !!sender?.tab && sender.frameId === 0 && sender.origin === DISCORD_ORIGIN;
 
 const SENDER_POLICY = {
-  __proto__:           null,
-  UNLOCK:              isPopup,
-  RELOCK:              isPopup,
-  ENCRYPT_CONTACTS:    isPopup,
-  CONTACTS_UPDATED:    isPopup,
-  PING:                isPopup,
+  __proto__: null,
+  UNLOCK: isPopup,
+  RELOCK: isPopup,
+  ENCRYPT_CONTACTS: isPopup,
+  CONTACTS_UPDATED: isPopup,
+  PING: isPopup,
   RELOAD_DISCORD_TABS: isPopup,
-  REQUEST_UNLOCK:      isDiscordTopFrame,
+  REQUEST_UNLOCK: isDiscordTopFrame,
 };
 
 browser.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const type = msg?.type;
-  if (typeof type !== 'string') return false;
+  if (typeof type !== "string") return false;
   const handler = handlers[type];
   if (!handler) return false;
   const allowed = SENDER_POLICY[type];
   if (!allowed) {
-    console.error(`[agecord] ${type} has a handler but no SENDER_POLICY entry; rejected`);
+    console.error(
+      `[agecord] ${type} has a handler but no SENDER_POLICY entry; rejected`,
+    );
     return false;
   }
   if (!allowed(sender)) {
