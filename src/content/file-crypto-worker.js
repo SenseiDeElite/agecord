@@ -217,6 +217,15 @@ function decodePubKey(b64) {
 // Avoids resending or re-parsing the identity on verify/decrypt paths.
 let _cachedDecrypter = null;
 
+// Builds an AgePqDecryptor from an "AGE-SECRET-KEY-PQ-1..." string. The WASM constructor
+// takes the identity as UTF-8 bytes and zeroes its own copy after parsing. The JS-side
+// byte buffer is zeroed here, even when the constructor throws.
+function newDecrypterFromIdentityLine(identityLine) {
+  const identityBytes = new TextEncoder().encode(identityLine);
+  try { return new AgePqDecryptor(identityBytes); }
+  finally { identityBytes.fill(0); }
+}
+
 // Bumped on RELOCK so in-flight verifyAndDecrypt() / encrypt calls can detect stale work.
 // Deliberately NOT bumped on UNLOCK (a harmless re-unlock must not fail in-flight decrypts).
 let _lockEpoch = 0;
@@ -348,7 +357,7 @@ self.onmessage = async ({ data }) => {
         if (!(mldsaSeed instanceof Uint8Array) || mldsaSeed.length !== 32 ||
             mldsaSeed.byteOffset !== 0 || mldsaSeed.buffer.byteLength !== 32)
           throw new Error('UNLOCK: mldsaSeed must be an exclusive 32-byte Uint8Array');
-        dec = new AgePqDecryptor(identityLine);
+        dec = newDecrypterFromIdentityLine(identityLine);
       } catch (e) {
         if (mldsaSeed instanceof Uint8Array) mldsaSeed.fill(0);
         throw e;
