@@ -5,10 +5,14 @@
 
 // crypto-worker.js — Dedicated Web Worker for all passphrase-derived crypto
 
-'use strict';
+"use strict";
 
-import { init, argon2id, xchacha20poly1305_encrypt, xchacha20poly1305_decrypt }
-  from '../lib/agecord-vault.min.js';
+import {
+  init,
+  argon2id,
+  xchacha20poly1305_encrypt,
+  xchacha20poly1305_decrypt,
+} from "../lib/agecord-vault.min.js";
 
 // WASM init fires immediately but isn't awaited at top level — if we did,
 // the module would finish evaluating after the first postMessage arrives,
@@ -33,12 +37,12 @@ const initReady = init();
 // m=64 MiB, t=3, p=1, output=32 bytes
 
 const ENVELOPE_VERSION = 0x01;
-const ENVELOPE_HDR_LEN = 1;   // version byte — mirrors background.js's ENVELOPE_HDR_LEN
-const SALT_LEN         = 16;
-const ARGON2_M_COST    = 65536;
-const ARGON2_T_COST    = 3;
-const ARGON2_P_COST    = 1;
-const ARGON2_OUT_LEN   = 32;
+const ENVELOPE_HDR_LEN = 1; // version byte — mirrors background.js's ENVELOPE_HDR_LEN
+const SALT_LEN = 16;
+const ARGON2_M_COST = 65536;
+const ARGON2_T_COST = 3;
+const ARGON2_P_COST = 1;
+const ARGON2_OUT_LEN = 32;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -59,12 +63,19 @@ self.onmessage = async ({ data }) => {
     // Inputs are transferred ArrayBuffers. Outputs are transferred back; the
     // caller base64-encodes only before writing to browser.storage
 
-    if (data.op === 'ARGON2ID_DERIVE') {
+    if (data.op === "ARGON2ID_DERIVE") {
       const passwordBytes = new Uint8Array(data.passwordBytes);
-      const saltBytes     = new Uint8Array(data.saltBytes);
+      const saltBytes = new Uint8Array(data.saltBytes);
       let derived, out;
       try {
-        derived = argon2id(passwordBytes, saltBytes, ARGON2_M_COST, ARGON2_T_COST, ARGON2_P_COST, ARGON2_OUT_LEN);
+        derived = argon2id(
+          passwordBytes,
+          saltBytes,
+          ARGON2_M_COST,
+          ARGON2_T_COST,
+          ARGON2_P_COST,
+          ARGON2_OUT_LEN,
+        );
         // Copy into a tightly-sized buffer before transferring — argon2id's
         // return value isn't guaranteed to own an exactly-sized buffer, and
         // transferring .buffer directly could leak whatever surrounds it.
@@ -81,20 +92,28 @@ self.onmessage = async ({ data }) => {
     // XCHACHA_ENCRYPT:          [0x01][16-byte Argon2id salt][nonce+ct+tag]  (identity blob)
     // XCHACHA_ENCRYPT_CONTACTS: [0x01][nonce+ct+tag]  (same layout as background.js
     //                           encryptContacts(); salt is stored separately).
-    if (data.op === 'XCHACHA_ENCRYPT' || data.op === 'XCHACHA_ENCRYPT_CONTACTS') {
-      const withSalt  = data.op === 'XCHACHA_ENCRYPT';
-      const key       = new Uint8Array(data.keyBytes);
+    if (
+      data.op === "XCHACHA_ENCRYPT" ||
+      data.op === "XCHACHA_ENCRYPT_CONTACTS"
+    ) {
+      const withSalt = data.op === "XCHACHA_ENCRYPT";
+      const key = new Uint8Array(data.keyBytes);
       const plaintext = new Uint8Array(data.plaintextBytes);
-      const saltRaw   = data.saltBytes ? new Uint8Array(data.saltBytes) : null;
+      const saltRaw = data.saltBytes ? new Uint8Array(data.saltBytes) : null;
 
       // encrypt() generates the nonce internally via OsRng; returns nonce(24)||ct+tag.
       // Validation sits inside the try so key and plaintext are zeroed even when it throws.
       let noncePlusCt;
       try {
         if (withSalt) {
-          if (!saltRaw) throw new Error('XCHACHA_ENCRYPT requires saltBytes — caller must supply it.');
+          if (!saltRaw)
+            throw new Error(
+              "XCHACHA_ENCRYPT requires saltBytes — caller must supply it.",
+            );
           if (saltRaw.length !== SALT_LEN)
-            throw new Error(`Salt must be exactly ${SALT_LEN} bytes (got ${saltRaw.length}).`);
+            throw new Error(
+              `Salt must be exactly ${SALT_LEN} bytes (got ${saltRaw.length}).`,
+            );
         }
         noncePlusCt = xchacha20poly1305_encrypt(key, plaintext);
       } finally {
@@ -109,25 +128,37 @@ self.onmessage = async ({ data }) => {
       envelope.set(noncePlusCt, bodyOffset);
       zeroAll(noncePlusCt, saltRaw);
 
-      self.postMessage({ ok: true, envelopeBytes: envelope.buffer }, [envelope.buffer]);
+      self.postMessage({ ok: true, envelopeBytes: envelope.buffer }, [
+        envelope.buffer,
+      ]);
       return;
     }
 
     // Shared decrypt logic; envelope-specific header lengths are explicit.
     // XCHACHA_DECRYPT: version + salt + ciphertext.
     // XCHACHA_DECRYPT_CONTACTS: version + ciphertext; salt is separate.
-    if (data.op === 'XCHACHA_DECRYPT' || data.op === 'XCHACHA_DECRYPT_CONTACTS') {
-      const headerLen = data.op === 'XCHACHA_DECRYPT_CONTACTS' ? ENVELOPE_HDR_LEN : ENVELOPE_HDR_LEN + SALT_LEN;
-      const key       = new Uint8Array(data.keyBytes);
-      const envelope  = new Uint8Array(data.envelopeBytes);
+    if (
+      data.op === "XCHACHA_DECRYPT" ||
+      data.op === "XCHACHA_DECRYPT_CONTACTS"
+    ) {
+      const headerLen =
+        data.op === "XCHACHA_DECRYPT_CONTACTS"
+          ? ENVELOPE_HDR_LEN
+          : ENVELOPE_HDR_LEN + SALT_LEN;
+      const key = new Uint8Array(data.keyBytes);
+      const envelope = new Uint8Array(data.envelopeBytes);
       let plaintext, out;
       try {
         // Guard against truncated input before indexing — otherwise envelope[0]
         // is undefined and the check below throws an opaque TypeError.
         if (envelope.length < headerLen)
-          throw new Error(`Envelope too short: expected at least ${headerLen} bytes, got ${envelope.length}.`);
+          throw new Error(
+            `Envelope too short: expected at least ${headerLen} bytes, got ${envelope.length}.`,
+          );
         if (envelope[0] !== ENVELOPE_VERSION)
-          throw new Error(`Unknown envelope version 0x${envelope[0].toString(16)}.`);
+          throw new Error(
+            `Unknown envelope version 0x${envelope[0].toString(16)}.`,
+          );
         // decrypt() expects nonce(24)||ct+tag and slices the nonce internally.
         plaintext = xchacha20poly1305_decrypt(key, envelope.slice(headerLen));
         // Same tight-copy-before-transfer reasoning as ARGON2ID_DERIVE.
@@ -140,8 +171,7 @@ self.onmessage = async ({ data }) => {
       return;
     }
 
-    self.postMessage({ ok: false, error: 'Unknown op: ' + data.op });
-
+    self.postMessage({ ok: false, error: "Unknown op: " + data.op });
   } catch (e) {
     self.postMessage({ ok: false, error: String(e?.message ?? e) });
   }
