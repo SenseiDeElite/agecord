@@ -5,15 +5,12 @@
 
 # build-wasm.sh – builds src/lib/agecord-*.min.js from wasm/
 
-# One WASM module is built per extension component, each containing only the
-# functions that component imports. Every Cargo feature of the crate enables
-# exactly one exported function (feature name with '-' replaced by '_'), so the
-# list of features below is also the list of exports.
+# One WASM module is built per group of functions (Cargo feature of the same name):
+#   message  age (post-quantum), ML-DSA-87, SHAKE256   popup + file worker
+#   vault    Argon2id, XChaCha20-Poly1305              vault worker + background worker
+# Each module contains everything its group needs once, with no per-function splitting.
 
 # Requires: wasm-pack and esbuild (see docs/DEVELOPMENT.md for pinned versions).
-
-#   tools/build-wasm.sh            build every variant
-#   tools/build-wasm.sh sign       i.e. build only the named variant(s)
 
 set -euo pipefail
 
@@ -24,20 +21,20 @@ ROOT="$(pwd -P)"
 
 CRATE_DIR="wasm"
 LIB_DIR="src/lib"
+OUT_REL="pkg"
 
-# variant -> consuming component -> features (space separated).
-# Keep these in sync with the imports of the listed files.
-VARIANT_ORDER=(encrypt vault identity sign)
-declare -A VARIANT_FEATURES=(
-  # src/background/background.js
-  [encrypt]='xchacha20poly1305-encrypt'
-  # src/popup/crypto-worker.js
-  [vault]='argon2id xchacha20poly1305-encrypt xchacha20poly1305-decrypt'
-  # src/popup/popup.js
-  [identity]='ml-dsa87-keygen ml-dsa87-verifying-key-from-seed shake256'
-  # src/content/file-crypto-worker.js
-  [sign]='ml-dsa87-sign ml-dsa87-verify ml-dsa87-verifying-key-from-seed'
+# Variant -> exports. Keep in sync with the #[wasm_bindgen] items in wasm/src/lib.rs
+VARIANTS=(message vault)
+declare -A EXPORTS=(
+  [message]="age_pq_generate_identity age_pq_identity_to_recipient age_pq_validate_recipient age_pq_encrypt AgePqDecryptor ml_dsa87_keygen ml_dsa87_sign ml_dsa87_verify ml_dsa87_verifying_key_from_seed shake256"
+  [vault]="xchacha20poly1305_encrypt xchacha20poly1305_decrypt argon2id"
 )
+
+if [[ $# -gt 1 ]]; then echo "usage: $0 [${VARIANTS[*]}]" >&2; exit 1; fi
+if [[ $# -eq 1 ]]; then
+  [[ -n "${EXPORTS[$1]:-}" ]] || { echo "error: unknown variant '$1' (expected: ${VARIANTS[*]})" >&2; exit 1; }
+  VARIANTS=("$1")
+fi
 
 for tool in wasm-pack esbuild; do
   if ! command -v "$tool" >/dev/null 2>&1; then
@@ -49,51 +46,38 @@ done
 [[ -f "$CRATE_DIR/Cargo.toml" ]] || { echo "error: $CRATE_DIR/Cargo.toml not found" >&2; exit 1; }
 [[ -d "$LIB_DIR" ]]              || { echo "error: $LIB_DIR not found" >&2; exit 1; }
 
-# Removes a previous per-variant output dir. Only directories directly under
-# $CRATE_DIR/pkg are accepted, and symlinks are refused.
+# Removes a previous output dir. Only $CRATE_DIR/pkg/<variant> is accepted, and symlinks are refused.
 clean_pkg_dir() {
-  local dir="$1"
+  local dir="$1" real
   [[ -e "$dir" ]] || return 0
   if [[ -L "$dir" ]]; then
     echo "error: '$dir' is a symlink, refusing to remove" >&2
     exit 1
   fi
-  local real
   real="$(realpath -e -- "$dir")"
-  if [[ "$(dirname -- "$real")" != "$ROOT/$CRATE_DIR/pkg" ]]; then
-    echo "error: '$real' is not directly under $CRATE_DIR/pkg, refusing to remove" >&2
+  if [[ "$(dirname -- "$real")" != "$ROOT/$CRATE_DIR/$OUT_REL" ]]; then
+    echo "error: '$real' is not inside $CRATE_DIR/$OUT_REL, refusing to remove" >&2
     exit 1
   fi
   find "$dir" -depth -delete
 }
 
 build_variant() {
-  local v="$1"
-  local features="${VARIANT_FEATURES[$v]:-}"
-  if [[ -z "$features" ]]; then
-    echo "error: unknown variant '$v' (known: ${VARIANT_ORDER[*]})" >&2
-    exit 1
-  fi
+  local variant="$1" name="agecord_$1"
+  local pkg="$CRATE_DIR/$OUT_REL/$variant"
+  local outfile="$ROOT/$LIB_DIR/agecord-$variant.min.js"
 
-  local name="agecord_${v}"
-  local out_rel="pkg/$v"
-  local outfile="$ROOT/$LIB_DIR/agecord-${v}.min.js"
-  local csv="${features// /,}"
-  local -a exports=()
-  local f
-  for f in $features; do exports+=("${f//-/_}"); done
-
-  echo "==> [$v] Compiling ($csv)..."
-  clean_pkg_dir "$CRATE_DIR/$out_rel"
+  echo "==> [$variant] Compiling..."
+  clean_pkg_dir "$pkg"
   (
     cd -- "$CRATE_DIR"
     wasm-pack build --target web --release \
-      --out-dir "$out_rel" --out-name "$name" \
-      -- --locked --no-default-features --features "$csv"
+      --out-dir "$OUT_REL/$variant" --out-name "$name" \
+      -- --locked --no-default-features --features "$variant"
   )
 
-  echo "==> [$v] Bundling..."
-  local entry="$CRATE_DIR/$out_rel/entry.js"
+  echo "==> [$variant] Bundling..."
+  local entry="$pkg/entry.js" f
   {
     echo '/*'
     echo ' * This source code is licensed under the MIT License.'
@@ -104,7 +88,7 @@ build_variant() {
     echo "import __init from './${name}.js';"
     echo
     echo 'export {'
-    for f in "${exports[@]}"; do echo "    $f,"; done
+    for f in ${EXPORTS[$variant]}; do echo "    $f,"; done
     echo "} from './${name}.js';"
     echo
     echo 'export const init = () => __init({ module_or_path: wasmBytes });'
@@ -112,7 +96,7 @@ build_variant() {
 
   (
     cd -- "$CRATE_DIR"
-    esbuild "$out_rel/entry.js" \
+    esbuild "$OUT_REL/$variant/entry.js" \
       --bundle \
       --format=esm \
       --minify \
@@ -121,13 +105,9 @@ build_variant() {
       --loader:.wasm=binary \
       --outfile="$outfile"
   )
-
-  echo "==> [$v] Done: $LIB_DIR/agecord-${v}.min.js ($(wc -c < "$outfile") bytes, wasm $(wc -c < "$CRATE_DIR/$out_rel/${name}_bg.wasm") bytes)"
+  echo "==> [$variant] Done: $LIB_DIR/agecord-$variant.min.js ($(wc -c < "$outfile") bytes, wasm $(wc -c < "$pkg/${name}_bg.wasm") bytes)"
 }
 
-if [[ $# -eq 0 ]]; then
-  set -- "${VARIANT_ORDER[@]}"
-fi
-for v in "$@"; do
-  build_variant "$v"
+for variant in "${VARIANTS[@]}"; do
+  build_variant "$variant"
 done
