@@ -1,6 +1,6 @@
 [package]
 name = "agecord"
-version = "0.4.2"
+version = "0.5.0"
 authors = ["Sensei <https://github.com/SenseiDeElite>"]
 description = "WebAssembly Agecord protocol"
 license = "MIT"
