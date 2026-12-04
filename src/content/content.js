@@ -240,12 +240,50 @@
   // refers to the current epoch after an await.
   let _decryptEpoch = new AbortController();
 
+  // Pane scopes provide finer cancellation within an epoch. Opening, closing, or
+  // swapping a thread pane (single/split view) preserves the main list and epoch;
+  // only the departing pane's scope is retired.
+  // Scope = channel ID from "chat-messages-<channelId>-<messageId>"; thread panes
+  // use the thread ID. _bumpEpoch clears all scopes; the epoch signal aborts old tasks.
+  const _paneScopes = new Map(); // channelId -> AbortController
+
+  // Channel id a message root belongs to (its own li id, or its enclosing li for a quoted message), or
+  // null when unknown (draft preview): such roots are only ever cancelled by the epoch.
+  function _paneScopeOf(el) {
+    const li = el?.closest?.('li[id^="chat-messages-"]'); // closest() also matches el itself
+    return PANE_MESSAGE_ID_RE.exec(li?.id ?? "")?.[1] ?? null;
+  }
+
+  // Signal an attachment task captures INSTEAD of _decryptEpoch.signal: aborts when the epoch ends OR
+  // when its pane is retired. Same rule as the epoch: callers check THIS captured signal, never a global.
+  function _taskSignal(root) {
+    const epoch = _decryptEpoch.signal;
+    const scope = _paneScopeOf(root);
+    if (!scope) return epoch;
+    let ac = _paneScopes.get(scope);
+    if (!ac) _paneScopes.set(scope, (ac = new AbortController()));
+    return AbortSignal.any([epoch, ac.signal]);
+  }
+
+  // Cancel tasks scoped to one departed pane (closed/swapped thread).
+  // Leave _inFlight/_attachmentInProgress intact until each task unwinds through
+  // _beginTask's finish. This lets onNav's immediate re-scan skip dying tasks for
+  // rows React has not yet removed, rather than restarting them.
+  // Abort-listener rules: minimal, DOM-only, no re-entry. Null/unknown IDs are no-ops.
+  function _retirePaneScope(channelId) {
+    const ac = _paneScopes.get(channelId);
+    if (!ac) return;
+    _paneScopes.delete(channelId);
+    ac.abort();
+  }
+
   // Fresh controller FIRST, then abort the old one, so abort listeners that read
   // _decryptEpoch see the new epoch. abort() runs listeners synchronously, so they
   // must stay tiny, DOM-only and must not re-enter session/wipe/render code.
   function _bumpEpoch() {
     const old = _decryptEpoch;
     _decryptEpoch = new AbortController();
+    _paneScopes.clear();
     old.abort();
   }
 
@@ -1591,6 +1629,7 @@
       // _evictStaleProcessedIds. Runs before processing additions so removed ids are
       // evicted while recycled ids retain cached URLs.
       _evictStaleProcessedIds();
+      _dismissOrphanedPrompts();
 
       let hadNodes = false;
       for (const { addedNodes } of mutations) {
@@ -2841,16 +2880,61 @@
   // opts: { mode:'probe'|'full', maxBytes, allowedHints, expectedTotal? }.
   // The bridge enforces streaming caps and rejects disallowed sender hints after ~8 KiB.
   // Resolves { buffer?, totalBytes? }; bridge refusals reject with Error.code.
-  function iframePlainFetch(cdnUrl, opts) {
+
+  // signal is the caller's captured epoch, never the moving _decryptEpoch.signal.
+  // Abort rejects immediately with signal.reason and cancels the bridge download,
+  // freeing its buffer and connection. Callers check epoch.aborted before handling
+  // errors. The listener runs inside _bumpEpoch: keep it minimal and non-throwing.
+  function iframePlainFetch(cdnUrl, opts, signal) {
     return new Promise((resolve, reject) => {
+      if (signal?.aborted) {
+        reject(signal.reason);
+        return;
+      }
       const requestId = newRequestId();
+
+      // Every way this request can settle (reply, bridge error, resetBridge, send failure) goes through
+      // res/rej, which remove the listener: nothing accumulates on a long-lived epoch signal.
+      let onAbort = null;
+      const detach = (fn) => (v) => {
+        if (onAbort) signal.removeEventListener("abort", onAbort);
+        fn(v);
+      };
+      const res = detach(resolve);
+      const rej = detach(reject);
+
+      if (signal) {
+        // Registered before queueing for READY so an abort rejects immediately instead of waiting
+        // for a bridge that may be slow to come up.
+        onAbort = () => {
+          const entry = _iframePending.get(requestId);
+          _iframePending.delete(requestId);
+          if (entry) {
+            try {
+              entry.port.postMessage({
+                type: "AGECORD_FETCH_CANCEL",
+                requestId,
+              });
+            } catch {}
+          }
+          reject(signal.reason); // the listener fires once and is removed with it
+        };
+        signal.addEventListener("abort", onAbort, { once: true });
+      }
+
       withIframe(() => {
+        if (signal?.aborted) return; // aborted while queued: already rejected, never send
         const port = _bridgePort;
         if (!port) {
-          reject(new Error("fetch iframe unavailable"));
+          rej(new Error("fetch iframe unavailable"));
           return;
         }
-        _iframePending.set(requestId, { resolve, reject, port, cdnUrl });
+        _iframePending.set(requestId, {
+          resolve: res,
+          reject: rej,
+          port,
+          cdnUrl,
+        });
         try {
           port.postMessage({
             type: "AGECORD_FETCH_RAW",
@@ -2866,7 +2950,7 @@
           });
         } catch {
           _iframePending.delete(requestId);
-          reject(
+          rej(
             Object.assign(new Error("fetch iframe request failed"), {
               code: "FETCH_FAILED",
             }),
@@ -4145,6 +4229,41 @@
       : href;
   }
 
+  // Detect single/split-view transitions; the main list remains unchanged.
+  // Returns { departed } for open, close, or thread swap; otherwise null.
+  // departed = closed/swapped thread ID, or null when opening.
+  // Only the departed pane scope needs cancellation.
+  // Strict matching: jumps, query/hash changes, channel/DM changes, unknown URLs,
+  // and same-thread navigation return null and trigger the normal epoch bump.
+  const _PANE_PATH_RE =
+    /^\/channels\/(\d+)\/(\d+)(?:\/threads\/(\d+)(?:\/.*)?)?$/;
+  function _paneNavParts(href) {
+    let u;
+    try {
+      u = new URL(href);
+    } catch {
+      return null;
+    }
+    const m = _PANE_PATH_RE.exec(u.pathname);
+    return m
+      ? {
+          server: m[1],
+          channel: m[2],
+          thread: m[3] ?? null,
+          tail: u.search + u.hash,
+        }
+      : null;
+  }
+  function _paneOnlyNav(prevHref, nextHref) {
+    const a = _paneNavParts(prevHref);
+    const b = _paneNavParts(nextHref);
+    if (!a || !b) return null;
+    if (a.server !== b.server || a.channel !== b.channel || a.tail !== b.tail)
+      return null;
+    if (a.thread === b.thread) return null;
+    return { departed: a.thread };
+  }
+
   function startNavObserver() {
     let lastUrl = location.href;
     let lastChanKey = _navChannelKey(location.href);
@@ -4154,19 +4273,32 @@
     function onNav() {
       if (_contextInvalidated) return;
       if (location.href === lastUrl) return;
+      const prevUrl = lastUrl;
       lastUrl = location.href;
       const chanKey = _navChannelKey(location.href);
       const chanChanged = chanKey !== lastChanKey;
       lastChanKey = chanKey;
 
-      // Cancels previous-channel media work and invalidates stale results.
-      // Prevents old ops from updating the current channel.
-      _bumpEpoch();
+      const pane = chanChanged ? null : _paneOnlyNav(prevUrl, location.href);
+      if (pane) {
+        // Thread pane changed; preserve main-list tasks and downloads.
+        // No epoch bump, state wipe, or media worker termination (would fail active decrypts).
+        // Cancel only the departed pane; otherwise its pending large-file prompt can hang
+        // indefinitely and permanently block that attachment.
+        _retirePaneScope(pane.departed);
+      } else {
+        // Cancels previous-channel media work and invalidates stale results.
+        // Prevents old ops from updating the current channel.
+        _bumpEpoch();
 
-      // li.id encodes channel ID, so a real channel change invalidates
-      // _processedIds/_decryptedCache too; a same-channel nav (e.g. thread
-      // panel open/close) only needs the in-flight bookkeeping cleared.
-      _wipeAttachmentState({ includeCache: chanChanged, workers: "terminate" });
+        // li.id encodes channel ID, so a real channel change invalidates
+        // _processedIds/_decryptedCache too; any other same-channel nav only
+        // needs the in-flight bookkeeping cleared.
+        _wipeAttachmentState({
+          includeCache: chanChanged,
+          workers: "terminate",
+        });
+      }
 
       if (chanChanged) {
         // React replaces the old <ol>, bypassing normal timestamp cleanup. Clear the
@@ -4175,7 +4307,6 @@
         _relTimestampEls.clear();
       }
       // Keeps caches across thread suffix changes; channel key ignores thread path.
-      // Handles split-view navigation without invalidating visible messages.
 
       _msgObserver?.disconnect();
       _msgObserver2?.disconnect();
@@ -4212,6 +4343,7 @@
         currentLists.some((l, i) => l !== _knownLists[i]);
       if (changed) {
         _knownLists = currentLists;
+        _dismissOrphanedPrompts(); // a whole list went away: no per-list observer saw its rows leave
         _msgObserver?.disconnect();
         _msgObserver2?.disconnect();
         _msgObserver2 = null;
@@ -4529,6 +4661,45 @@
     });
   }
 
+  // Prompts resolve only on click or abort; their buttons belong to the message node.
+  // If Discord removes that node, the prompt becomes unanswerable and leaves _inFlight
+  // stuck, blocking replacement nodes in _awaitStaleInFlight.
+  // Dismiss prompts whose root is disconnected so stale tasks unwind and new nodes retry.
+  const _openPrompts = new Map(); // attachId -> { root, ac }
+
+  async function _promptWithDismiss(
+    attachId,
+    liElement,
+    spinnerWrapper,
+    originalName,
+    totalBytes,
+    epoch,
+  ) {
+    const ac = new AbortController();
+    const entry = { root: liElement, ac };
+    _openPrompts.set(attachId, entry);
+    try {
+      return await showLargeFilePrompt(
+        liElement,
+        spinnerWrapper,
+        originalName,
+        totalBytes,
+        AbortSignal.any([epoch, ac.signal]),
+      );
+    } finally {
+      if (_openPrompts.get(attachId) === entry) _openPrompts.delete(attachId);
+    }
+  }
+
+  // Cheap (one entry per prompt the user has not answered). Runs where DOM removal is observed.
+  function _dismissOrphanedPrompts() {
+    for (const [attachId, { root, ac }] of _openPrompts)
+      if (!root.isConnected) {
+        _openPrompts.delete(attachId);
+        ac.abort();
+      }
+  }
+
   // Checks decrypt readiness after async work.
   // Returns ready, locked, no-entry, or retry.
   function checkDecryptPreconditions() {
@@ -4701,7 +4872,7 @@
         _discardMsgWrapper(el);
       });
 
-    const epoch = _decryptEpoch.signal;
+    const epoch = _taskSignal(liElement);
 
     try {
       // ── Fetch CDN bytes ────────────────────────────────────────────────
@@ -4712,11 +4883,15 @@
       let fileBuffer = null;
       const pre = checkDecryptPreconditions();
       if (pre.ready) {
-        ({ buffer: fileBuffer } = await iframePlainFetch(cdnUrl, {
-          mode: "full",
-          maxBytes: TEXT_MAX_CIPHERTEXT_BYTES,
-          allowedHints: buildCandidateKeysB64(pre.active.entry),
-        }));
+        ({ buffer: fileBuffer } = await iframePlainFetch(
+          cdnUrl,
+          {
+            mode: "full",
+            maxBytes: TEXT_MAX_CIPHERTEXT_BYTES,
+            allowedHints: buildCandidateKeysB64(pre.active.entry),
+          },
+          epoch,
+        ));
       }
       if (epoch.aborted) return;
 
@@ -4897,7 +5072,7 @@
 
     // Capture the epoch signal now — RELOCK or globalOn→false aborts it synchronously,
     // preventing a stale result from re-inserting media after disable/lock.
-    const epoch = _decryptEpoch.signal;
+    const epoch = _taskSignal(liElement);
     const attachId = _attachId(liElement, cdnUrl);
 
     // ── Media cache-hit: already decrypted, wrapper still in DOM — skip entirely ──
@@ -4973,11 +5148,15 @@
       const pre = checkDecryptPreconditions();
       if (pre.ready) {
         const allowedHints = buildCandidateKeysB64(pre.active.entry);
-        const probe = await iframePlainFetch(cdnUrl, {
-          mode: "probe",
-          maxBytes: MEDIA_MAX_CIPHERTEXT_BYTES,
-          allowedHints,
-        });
+        const probe = await iframePlainFetch(
+          cdnUrl,
+          {
+            mode: "probe",
+            maxBytes: MEDIA_MAX_CIPHERTEXT_BYTES,
+            allowedHints,
+          },
+          epoch,
+        );
         if (epoch.aborted) return;
         const totalBytes = probe.totalBytes;
 
@@ -4986,7 +5165,8 @@
           "[data-agecord-msg]:not([data-agecord-msg-slot])",
         );
         if (totalBytes > LARGE_FILE_THRESHOLD) {
-          const confirmed = await showLargeFilePrompt(
+          const confirmed = await _promptWithDismiss(
+            attachId,
             liElement,
             spinnerWrapper,
             originalName,
@@ -5004,12 +5184,16 @@
         }
         if (epoch.aborted) return;
 
-        ({ buffer: fileBuffer } = await iframePlainFetch(cdnUrl, {
-          mode: "full",
-          maxBytes: Math.min(MEDIA_MAX_CIPHERTEXT_BYTES, totalBytes),
-          expectedTotal: totalBytes,
-          allowedHints,
-        }));
+        ({ buffer: fileBuffer } = await iframePlainFetch(
+          cdnUrl,
+          {
+            mode: "full",
+            maxBytes: Math.min(MEDIA_MAX_CIPHERTEXT_BYTES, totalBytes),
+            expectedTotal: totalBytes,
+            allowedHints,
+          },
+          epoch,
+        ));
         if (epoch.aborted) return;
       }
 
