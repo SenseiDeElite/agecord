@@ -104,12 +104,13 @@ async function readExactly(resp, n) {
   return { bytes: out, got };
 }
 
-async function probe(cdnUrl, req) {
+async function probe(cdnUrl, req, signal) {
   let resp;
   try {
     resp = await fetch(cdnUrl, {
       cache: "no-store",
       headers: { Range: `bytes=0-${HEADER_LEN - 1}` },
+      signal,
     });
   } catch {
     throw fail("FETCH_FAILED", "probe fetch failed");
@@ -146,10 +147,10 @@ async function probe(cdnUrl, req) {
 // Reading directly into result detaches/re-wraps the large buffer per read, triggering major GCs.
 const READ_SCRATCH_BYTES = 256 * 1024;
 
-async function fetchFull(cdnUrl, req) {
+async function fetchFull(cdnUrl, req, signal) {
   let resp;
   try {
-    resp = await fetch(cdnUrl, { cache: "no-store" });
+    resp = await fetch(cdnUrl, { cache: "no-store", signal });
   } catch {
     throw fail("FETCH_FAILED", "fetch failed");
   }
@@ -265,13 +266,29 @@ addEventListener("message", (e) => {
   port.postMessage({ type: "AGECORD_BRIDGE_READY" });
 });
 
+// requestId -> AbortController of each RAW fetch in progress. Lottie fetches are never cancellable:
+// content.js shares one promise per sticker between waiters, so a cancel would poison the others.
+const inflight = new Map();
+
 async function onRequest(e) {
   const { type, requestId, cdnUrl } = e.data ?? {};
+  // content.js cancels a download when its decrypt epoch ends (navigation, lock, disable). The port is
+  // private, so no extra authentication is needed. An unknown or already finished id is a no-op.
+  if (type === "AGECORD_FETCH_CANCEL") {
+    if (typeof requestId === "string") inflight.get(requestId)?.abort();
+    return;
+  }
   if (type !== "AGECORD_FETCH_RAW" && type !== "AGECORD_FETCH_LOTTIE") return;
   // requestId is opaque here: it is only echoed back.
   // content.js owns its format and matching; an id it does not know is ignored there.
   const req = type === "AGECORD_FETCH_RAW" ? parseRequest(e.data) : null;
   if (type === "AGECORD_FETCH_RAW" && !req) return; // malformed numeric fields: ignored
+  if (type === "AGECORD_FETCH_RAW" && inflight.has(requestId)) return; // duplicate id: ignored
+
+  // Registered synchronously, before the first await: a CANCEL queued behind this message on the same
+  // port can therefore always find it.
+  const ac = new AbortController();
+  if (type === "AGECORD_FETCH_RAW") inflight.set(requestId, ac);
 
   // cdnUrl is echoed in EVERY reply: content.js ignores a reply whose URL is not the one it asked for.
   function reply(payload) {
@@ -286,14 +303,22 @@ async function onRequest(e) {
       throw fail("BAD_REQUEST", `${type}: cdnUrl missing`);
     // cache: 'no-store' in both fetches — the ArrayBuffer is transferred (neutered) to content.js;
     // a cached response would return an ArrayBuffer(0) on the second fetch.
-    reply(
+    const out =
       type === "AGECORD_FETCH_LOTTIE"
         ? await fetchLottie(cdnUrl)
         : req.mode === "probe"
-          ? await probe(cdnUrl, req)
-          : await fetchFull(cdnUrl, req),
-    );
+          ? await probe(cdnUrl, req, ac.signal)
+          : await fetchFull(cdnUrl, req, ac.signal);
+    // Finished just as the cancel landed: content.js already rejected this request, so drop the result.
+    if (ac.signal.aborted) return;
+    reply(out);
   } catch (err) {
+    // Checked FIRST: a raw AbortError carries no .code and would otherwise be logged and replied as a bug.
+    // No reply: content.js rejected the request locally when it sent the cancel.
+    if (ac.signal.aborted) {
+      console.info(`[agecord-iframe] ${type} ABORTED requestId=${requestId}`);
+      return;
+    }
     // Expected refusals (old/unknown sender key, size limits) are info; network/server trouble is warn;
     // anything else (incl. BAD_REQUEST) is a real bug.
     const c = err?.code;
@@ -310,5 +335,7 @@ async function onRequest(e) {
       code: err?.code ?? "FETCH_FAILED",
       error: err?.message ?? String(err),
     });
+  } finally {
+    if (inflight.get(requestId) === ac) inflight.delete(requestId);
   }
 }
