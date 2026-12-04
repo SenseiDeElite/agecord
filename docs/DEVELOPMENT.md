@@ -4,7 +4,7 @@
 
 **Build environment:** [Arch Linux x86-64](https://archlinux.org/)
 
-**Toolchain**: [esbuild v0.28.2](https://github.com/evanw/esbuild/releases/tag/v0.28.2), [wasm-pack v0.15.1](https://github.com/wasm-bindgen/wasm-pack/releases/tag/v0.15.1), [rust 1.100.1](https://github.com/rust-lang/rust/releases/tag/1.100.1) (including rust-wasm target), [wasm-bindgen 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/releases/tag/0.2.130), [binaryen 130](https://github.com/WebAssembly/binaryen/releases/tag/version_130) and [LLVM 23.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.5).
+**Toolchain**: [esbuild v0.28.2](https://github.com/evanw/esbuild/releases/tag/v0.28.2), [wasm-pack v0.15.1](https://github.com/wasm-bindgen/wasm-pack/releases/tag/v0.15.1), [rust 1.100.1](https://github.com/rust-lang/rust/releases/tag/1.100.1) (including rust-wasm target), [wasm-bindgen 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/releases/tag/0.2.130), [binaryen 134.a](https://github.com/WebAssembly/binaryen/releases/tag/version_134.a) and [LLVM 23.1.5](https://github.com/llvm/llvm-project/releases/tag/llvmorg-23.1.5).
 
 To reproduce the [libraries](https://github.com/SenseiDeElite/agecord/tree/main/src/lib), follow the steps below.
 
