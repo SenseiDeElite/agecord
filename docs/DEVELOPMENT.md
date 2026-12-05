@@ -39,6 +39,7 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "abort"
+strip = "symbols"
 debug = 0
 ```
 
