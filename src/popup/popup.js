@@ -156,7 +156,9 @@ async function loadContacts() {
     if (s.agecord_contacts && typeof s.agecord_contacts === "object") {
       return s.agecord_contacts;
     }
-  } catch {}
+  } catch {
+    // session storage unavailable; fall through
+  }
 
   console.warn(
     "[agecord] loadContacts: no contacts key available and no session fallback.",
@@ -688,7 +690,9 @@ async function getSessionIdentity() {
       "agecord_identity",
     ]);
     return r.agecord_unlocked === true ? (r.agecord_identity ?? null) : null;
-  } catch {}
+  } catch {
+    // session storage unavailable; treated as locked
+  }
   return null;
 }
 
@@ -698,7 +702,9 @@ async function setSession(identity) {
       agecord_unlocked: true,
       agecord_identity: identity,
     });
-  } catch {}
+  } catch {
+    // best-effort persistence; the background recovers on UNLOCK
+  }
 }
 
 // Persisted so the background can recover after a SW restart without waiting for UNLOCK.
@@ -706,14 +712,18 @@ async function setSessionRecipient(recipient) {
   try {
     if (recipient)
       await browser.storage.session.set({ agecord_recipient: recipient });
-  } catch {}
+  } catch {
+    // best-effort persistence; the background recovers on UNLOCK
+  }
 }
 
 // Persisted so the background can recover contacts after a SW restart without waiting for UNLOCK.
 async function setSessionContacts(contacts) {
   try {
     await browser.storage.session.set({ agecord_contacts: contacts });
-  } catch {}
+  } catch {
+    // best-effort persistence; the background recovers on UNLOCK
+  }
 }
 
 async function clearSession() {
@@ -727,7 +737,9 @@ async function clearSession() {
       "agecord_global_on",
       "pending_unlock",
     ]);
-  } catch {}
+  } catch {
+    // best-effort cleanup; storage may be unavailable
+  }
 }
 
 // The contacts key is written by the background (UNLOCK) next to the identity;
@@ -738,7 +750,9 @@ async function getSessionContactsKey() {
     return typeof r.agecord_contacts_key === "string" && r.agecord_contacts_key
       ? r.agecord_contacts_key
       : null;
-  } catch {}
+  } catch {
+    // session storage unavailable; no key available
+  }
   return null;
 }
 
@@ -749,7 +763,9 @@ async function setPendingUnlock(val) {
     await (val
       ? browser.storage.session.set({ pending_unlock: true })
       : browser.storage.session.remove("pending_unlock"));
-  } catch {}
+  } catch {
+    // best-effort; storage may be unavailable
+  }
 }
 
 // ─── Crypto worker ───────────────────────────────────────────────────────────
@@ -966,7 +982,9 @@ async function boot() {
       const s = await browser.storage.session.get("agecord_contacts");
       if (s.agecord_contacts && typeof s.agecord_contacts === "object")
         _contacts = s.agecord_contacts;
-    } catch {}
+    } catch {
+      // session storage unavailable; continue without cached contacts
+    }
 
     // showMain() renders immediately; contact load/broadcast completes async.
     // Store promise so imports wait for loadContacts() to finish.
@@ -985,7 +1003,9 @@ async function boot() {
     try {
       const s = await browser.storage.session.get("pending_unlock");
       if (s.pending_unlock) await clearSession();
-    } catch {}
+    } catch {
+      // best-effort check; storage may be unavailable
+    }
     document.getElementById("btn-goto-setup").hidden = false;
     await showLockScreen();
   }
@@ -1606,7 +1626,9 @@ function makeDraftManager(sessionKey, fieldIds) {
     });
     try {
       await browser.storage.session.set({ [sessionKey]: draft });
-    } catch {}
+    } catch {
+      // best-effort draft save; storage may be unavailable
+    }
   }
   async function restore() {
     try {
@@ -1624,7 +1646,9 @@ function makeDraftManager(sessionKey, fieldIds) {
   async function clear() {
     try {
       await browser.storage.session.remove(sessionKey);
-    } catch {}
+    } catch {
+      // best-effort draft clear; storage may be unavailable
+    }
   }
   return { save, restore, clear };
 }
@@ -3655,7 +3679,9 @@ document
     try {
       await navigator.clipboard.writeText(blob);
       copied = true;
-    } catch {}
+    } catch {
+      // clipboard write denied; `copied` stays false
+    }
     closeExportDisplay();
     if (copied) showToast("Copied to clipboard");
   });
@@ -3896,7 +3922,7 @@ async function loadAndDecryptIdentity(passphrase, wrongPassErr) {
       e.message === "CORRUPT_BLOB"
     )
       throw e;
-    throw new Error(wrongPassErr);
+    throw new Error(wrongPassErr, { cause: e });
   }
 }
 
