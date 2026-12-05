@@ -470,6 +470,11 @@
     pathname:
       "/channels/:serverId(\\d+)/:channelId(\\d+)/threads/:threadId(\\d+){/*}?",
   });
+  // Exactly /channels/SERVER/CHANNEL: no thread segment, no trailing slash or tail.
+  // Together with THREAD_PATH_PATTERN it defines the routes recognised by _paneNavParts().
+  const CHANNEL_EXACT_PATH_PATTERN = new URLPattern({
+    pathname: "/channels/:serverId(\\d+)/:channelId(\\d+)",
+  });
   const CDN_ATTACHMENT_PATH_PATTERN = new URLPattern({
     pathname: "/attachments/:channelId(\\d+)/*",
   });
@@ -1806,10 +1811,16 @@
   // Parses Discord emoji CDN URLs.
   // Returns { emojiId, ext, emojiName, isAnimated } or null.
   // Validates emojiId, emojiName, ext; URLPattern pins origin and path.
+  // Every component except search is pinned (an omitted one is a wildcard), so userinfo, port and
+  // fragment are rejected; the query is validated below.
   const NITRO_EMOJI_URL_PATTERN = new URLPattern({
     protocol: "https",
+    username: "",
+    password: "",
     hostname: "cdn.discordapp.com",
+    port: "",
     pathname: "/emojis/:emojiId(\\d+).:ext([a-zA-Z0-9]+)",
+    hash: "",
   });
   function parseNitroEmojiUrl(url) {
     const match = NITRO_EMOJI_URL_PATTERN.exec(url);
@@ -1817,10 +1828,9 @@
     const { emojiId, ext: rawExt } = match.pathname.groups;
     const ext = rawExt.toLowerCase();
     if (!RENDERABLE_IMAGE.has(ext)) return null;
-    const parsed = URL.parse(url);
-    if (!parsed) return null;
-    const name = parsed.searchParams.get("name");
-    const isAnimated = parsed.searchParams.get("animated") === "true";
+    const params = new URLSearchParams(match.search.input); // the pattern already parsed the URL
+    const name = params.get("name");
+    const isAnimated = params.get("animated") === "true";
     if (!name || !/^[A-Za-z0-9_]+$/.test(name)) return null;
     return { emojiId, ext, emojiName: name, isAnimated };
   }
@@ -1833,7 +1843,7 @@
     // encodeURIComponent leaves ! ' ( ) * raw; parentheses would break the [label](url) and bare-URL
     // tokenizers, so they are escaped too. searchParams decodes them back to the original name.
     return encodeURIComponent(name)
-      .replace(/%20/g, "+")
+      .replaceAll("%20", "+")
       .replace(
         /[!'()*]/g,
         (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase(),
@@ -1846,14 +1856,21 @@
   // https://media.discordapp.net/stickers/<id>.<ext>?size=160&name=<name>&lossless=true
   // Require size, name, and lossless=true in that order. lossless=true must be last,
   // so URLs truncated by MAX_INLINE_MESSAGE_CHARS cannot pass validation or trigger fetches.
+  // Every component except search is pinned (an omitted one is a wildcard); search is checked by
+  // STICKER_QUERY_RE.
   const STICKER_URL_PATTERN = new URLPattern({
     protocol: "https",
+    username: "",
+    password: "",
     hostname: "media.discordapp.net",
+    port: "",
     pathname: "/stickers/:stickerId(\\d+).:ext([a-zA-Z0-9]+)",
+    hash: "",
   });
+  // Applied to URLPattern's search.input (the query without its leading "?").
   // name = one or more of: plain chars, or complete %XX escapes. A dangling '%' or '%C' is rejected.
   const STICKER_QUERY_RE =
-    /^\?size=160&name=((?:[^%&\s]|%[0-9A-Fa-f]{2})+)&lossless=true$/;
+    /^size=160&name=((?:[^%&\s]|%[0-9A-Fa-f]{2})+)&lossless=true$/;
   const STICKER_NAME_MAX = 100;
 
   // Lottie stickers use a different host and a bare URL: no size/name/lossless query, nothing but the id.
@@ -1896,20 +1913,11 @@
     const { stickerId, ext: rawExt } = match.pathname.groups;
     const ext = rawExt.toLowerCase();
     if (!RENDERABLE_IMAGE.has(ext)) return null;
-    const parsed = URL.parse(url);
-    if (
-      !parsed ||
-      parsed.username ||
-      parsed.password ||
-      parsed.port ||
-      parsed.hash
-    )
-      return null;
-    const q = STICKER_QUERY_RE.exec(parsed.search);
+    const q = STICKER_QUERY_RE.exec(match.search.input);
     if (!q) return null; // missing / reordered / cut-off params
     let decodedName;
     try {
-      decodedName = decodeURIComponent(q[1].replace(/\+/g, " "));
+      decodedName = decodeURIComponent(q[1].replaceAll("+", " "));
     } catch {
       return null;
     } // invalid UTF-8
@@ -2416,7 +2424,7 @@
   function _isSpaNavTarget(url) {
     const u = URL.parse(url, location.href);
     if (!u) return false;
-    if (u.protocol !== "https:") return false;
+    // The origin includes the scheme, so this also rules out non-https links.
     if (u.origin !== location.origin) return false;
     return SPA_NAV_PATH_PREFIXES.some((p) => u.pathname.startsWith(p));
   }
@@ -4235,24 +4243,19 @@
   // Only the departed pane scope needs cancellation.
   // Strict matching: jumps, query/hash changes, channel/DM changes, unknown URLs,
   // and same-thread navigation return null and trigger the normal epoch bump.
-  const _PANE_PATH_RE =
-    /^\/channels\/(\d+)\/(\d+)(?:\/threads\/(\d+)(?:\/.*)?)?$/;
   function _paneNavParts(href) {
-    let u;
-    try {
-      u = new URL(href);
-    } catch {
-      return null;
-    }
-    const m = _PANE_PATH_RE.exec(u.pathname);
-    return m
-      ? {
-          server: m[1],
-          channel: m[2],
-          thread: m[3] ?? null,
-          tail: u.search + u.hash,
-        }
-      : null;
+    // exec(string) returns null (never throws) for unparsable input.
+    const m =
+      THREAD_PATH_PATTERN.exec(href) ?? CHANNEL_EXACT_PATH_PATTERN.exec(href);
+    if (!m) return null;
+    const { serverId, channelId, threadId } = m.pathname.groups;
+    return {
+      server: serverId,
+      channel: channelId,
+      thread: threadId ?? null,
+      // .input carries no "?" / "#" prefix; the explicit "#" keeps search and hash from colliding.
+      tail: `${m.search.input}#${m.hash.input}`,
+    };
   }
   function _paneOnlyNav(prevHref, nextHref) {
     const a = _paneNavParts(prevHref);
