@@ -357,11 +357,15 @@
     try {
       _msgObserver?.disconnect();
       _msgObserver = null;
-    } catch {}
+    } catch {
+      // observer may already be disconnected
+    }
     try {
       _msgObserver2?.disconnect();
       _msgObserver2 = null;
-    } catch {}
+    } catch {
+      // observer may already be disconnected
+    }
 
     for (const { timer } of _relTimestampEls.values()) clearTimeout(timer);
     _relTimestampEls.clear();
@@ -371,11 +375,15 @@
     _clearSession();
     try {
       _wipeAttachmentState({ workers: "relock" });
-    } catch {}
+    } catch {
+      // best-effort wipe; this context is already invalidated
+    }
 
     try {
       showAllPlaceholders("locked");
-    } catch {}
+    } catch {
+      // best-effort; placeholders may not be renderable in a dead context
+    }
 
     window.postMessage({ type: "AGECORD_CONTEXT_INVALIDATED" }, PAGE_ORIGIN);
   }
@@ -888,7 +896,9 @@
     // insert, so the page-world focus() below is the last focus change).
     try {
       _expandedTrigger(tb)?.click();
-    } catch {}
+    } catch {
+      // picker may already be closed or the trigger gone
+    }
     // One-time token marks the exact composer for the page world (it cannot see our module state).
     const token = newRequestId();
     tb.dataset.agecordStickerTarget = token;
@@ -2821,7 +2831,9 @@
     port.onmessage = null;
     try {
       port.close();
-    } catch {}
+    } catch {
+      // port may already be closed
+    }
     for (const [id, entry] of _iframePending) {
       if (entry.port !== port) continue;
       _iframePending.delete(id);
@@ -2923,7 +2935,9 @@
                 type: "AGECORD_FETCH_CANCEL",
                 requestId,
               });
-            } catch {}
+            } catch {
+              // best-effort cancel; the port may already be closed
+            }
           }
           reject(signal.reason); // the listener fires once and is removed with it
         };
@@ -3486,7 +3500,9 @@
     try {
       if (_textWorker)
         _postToWorker(_textWorker, { op: "LOTTIE_CLOSE", handle });
-    } catch {}
+    } catch {
+      // worker may be dead; it already lost the handle
+    }
   }
 
   // Hidden tab: nothing is requested or painted. Browsers already pause rAF there, but the loop is also
@@ -4585,7 +4601,6 @@
   // Resolves true when the user clicks "Decrypt anyway", or false if the epoch
   // signal aborts (RELOCK / disable / navigation) while the prompt is visible.
   function showLargeFilePrompt(
-    liElement,
     spinnerWrapper,
     originalName,
     byteLength,
@@ -4683,7 +4698,6 @@
     _openPrompts.set(attachId, entry);
     try {
       return await showLargeFilePrompt(
-        liElement,
         spinnerWrapper,
         originalName,
         totalBytes,
@@ -4840,7 +4854,9 @@
                 attachId,
                 mosaicItem ?? fileCard,
               );
-            } catch {}
+            } catch {
+              // best-effort error status; the message node may be gone
+            }
           }
         }
       }
