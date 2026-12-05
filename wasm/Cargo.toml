@@ -40,15 +40,3 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 debug = 0
-
-[package.metadata.wasm-pack.profile.release]
-wasm-opt = [
-    "--enable-bulk-memory",
-    "--enable-simd",
-    "--generate-global-effects",
-    "-O4",
-    "--monomorphize",
-    "--generate-global-effects",
-    "-O4",
-    "--converge"
-]
