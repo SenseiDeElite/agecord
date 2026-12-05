@@ -30,6 +30,7 @@ TARGET_TRIPLE="wasm32-unknown-unknown"
 WASM_OPT_FLAGS=(
   --enable-bulk-memory
   --enable-simd
+  --enable-exception-handling
   --generate-global-effects
   -O4
   --monomorphize
