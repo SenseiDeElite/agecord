@@ -1272,7 +1272,7 @@ async function showLockScreen() {
 
 async function recordFailedAttempt() {
   // Serialize the read-modify-write with a Web Lock: awaits occur between
-  // readLockout() and store.set(), and each browser-window popup runs separately.
+  // readLockout() and store.set().
   // The lock is extension-origin scoped and auto-releases if a popup dies.
   // UX rate limiter only; not a security boundary.
   const run = async () => {
