@@ -39,9 +39,10 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "abort"
-strip = "symbols"
 debug = 0
 ```
+
+   Do not add `strip = true` (or any other `strip` setting) here. Symbols are removed in a separate pass in step 4, after the build, so the build output keeps everything a later tool might need.
 
 3. Build:
 
@@ -63,8 +64,12 @@ wasm-opt \
   --generate-global-effects \
   -O4 \
   --converge \
+  --strip-debug \
+  --strip-producers \
   target/wasm32-unknown-unknown/release/tlottie.wasm -o tlottie.wasm
 ```
+
+   `--strip-debug` removes the name section and any debug info, and `--strip-producers` removes the producers section. This is the second pass: the build keeps its symbols and they are removed only once everything has been generated.
 
 5. Bundle into a single JS module. tlottie has no JS glue, so create an `entry.js` next to `tlottie.wasm`:
 
