@@ -30,20 +30,27 @@ let _contacts = {};
 let _agecordRecipient = null;
 let _globalOn = true; // owned here; copied in from the popup
 
-// Restrict storage.local to trusted contexts.
-// The promise starts at module load (service workers forbid top-level
-// await), is not awaited by anything, and is re-applied on every worker start.
-(async () => {
-  try {
-    const area = browser.storage.local;
-    if (typeof area.setAccessLevel !== "function") return false; // feature absent
-    await area.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
-    return true;
-  } catch (e) {
-    console.info("[agecord] storage.local setAccessLevel failed:", e?.message);
-    return false;
-  }
-})();
+// Restrict every content-script-exposed storage area to trusted contexts.
+// storage.session is already trusted-only by default.
+// The promises start at module load (service workers forbid top-level
+// await), are not awaited by anything, and are re-applied on every worker
+// start. Areas are independent: one failure must not skip the others.
+for (const name of ["local", "sync", "managed"]) {
+  (async () => {
+    try {
+      const area = browser.storage[name];
+      if (typeof area?.setAccessLevel !== "function") return false; // feature absent
+      await area.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+      return true;
+    } catch (e) {
+      console.info(
+        `[agecord] storage.${name} setAccessLevel failed:`,
+        e?.message,
+      );
+      return false;
+    }
+  })();
+}
 
 // Incremented by handleUnlock/handleRelock. Invalidates in-flight async restores.
 let _epoch = 0;
