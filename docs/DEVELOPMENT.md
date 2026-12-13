@@ -71,29 +71,7 @@ wasm-opt \
 
    `--strip-debug` removes the name section and any debug info, and `--strip-producers` removes the producers section. This is the second pass: the build keeps its symbols and they are removed only once everything has been generated.
 
-5. Bundle into a single JS module. tlottie has no JS glue, so create an `entry.js` next to `tlottie.wasm`:
-
-```js
-import wasmBytes from './tlottie.wasm';
-
-export const init = async () =>
-    (await WebAssembly.instantiate(wasmBytes, {})).instance.exports;
-```
-
-Then bundle it with esbuild:
-
-```sh
-esbuild entry.js \
-      --bundle \
-      --format=esm \
-      --minify \
-      --charset=utf8 \
-      --tree-shaking=true \
-      --loader:.wasm=binary \
-      --outfile=tlottie.min.js
-```
-
-After finishing, move `tlottie.min.js` to [`lib/`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
+5. Move `tlottie.wasm` to [`lib/`](https://github.com/SenseiDeElite/agecord/tree/main/src/lib).
 
 ### Packaging
 
