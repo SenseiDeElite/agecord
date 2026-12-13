@@ -38,7 +38,7 @@ SRC_SHARED=(
   'content/upload-interceptor.js'
   'lib/agecord-message.min.js'
   'lib/agecord-vault.min.js'
-  'lib/tlottie.min.js'
+  'lib/tlottie.wasm'
   'popup/crypto-worker.js'
   'popup/import-helper.html'
   'popup/import-helper.js'
