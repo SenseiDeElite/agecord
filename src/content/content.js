@@ -3097,16 +3097,16 @@
     const workerUrl = browser.runtime.getURL("content/file-crypto-worker.js");
     // The worker cannot call runtime.getURL itself, and its relative imports would resolve to the
     // real (non-dynamic) extension URL, which is blocked with use_dynamic_url. Pass getURL() URLs in.
-    // The shim below imports the libraries from those URLs and hands the module namespaces to the worker
+    // The shim below imports the message library from its URL and hands the module namespace to the worker
     // (self.__AGECORD_LIBS), so file-crypto-worker.js itself never calls import() with a variable.
     const libUrls = {
       message: browser.runtime.getURL("lib/agecord-message.min.js"),
-      // Loaded lazily by the worker, only when a Lottie sticker is first drawn.
-      tlottie: browser.runtime.getURL("lib/tlottie.min.js"),
+      // Fetched lazily by the worker, only when a Lottie sticker is first drawn.
+      tlottie: browser.runtime.getURL("lib/tlottie.wasm"),
     };
     const shimSrc =
       `const u=${JSON.stringify(libUrls)};` +
-      `self.__AGECORD_LIBS={message:await import(u.message),loadTlottie:()=>import(u.tlottie)};` +
+      `self.__AGECORD_LIBS={message:await import(u.message),tlottieWasmUrl:u.tlottie};` +
       `await import(${JSON.stringify(workerUrl)});`;
     const shimBlob = new Blob([shimSrc], { type: "application/javascript" });
     const shimUrl = URL.createObjectURL(shimBlob);
