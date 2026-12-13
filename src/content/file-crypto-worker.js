@@ -19,9 +19,10 @@
 
 "use strict";
 
-// The Blob shim in content.js (_spawnWorker) imports the libraries from getURL() URLs, which keeps
-// them use_dynamic_url friendly, and exposes the module namespaces here. No import() lives in this file.
-const { message, loadTlottie: importTlottie } = self.__AGECORD_LIBS;
+// The Blob shim in content.js (_spawnWorker) imports the message library from a getURL() URL, which keeps
+// it use_dynamic_url friendly, and exposes its namespace here, along with the getURL() URL of tlottie.wasm.
+// No import() lives in this file.
+const { message, tlottieWasmUrl } = self.__AGECORD_LIBS;
 const {
   init,
   age_pq_encrypt,
@@ -57,11 +58,13 @@ const _lottie = new Map(); // handle -> { inst, width, height, frameCount, frame
 let _lottieNextHandle = 1;
 
 function loadTlottie() {
-  if (typeof importTlottie !== "function")
-    return Promise.reject(new Error("tlottie library loader missing"));
-  _tlPromise ??= importTlottie()
-    .then(({ init }) => init())
-    .then((tl) => (_tl = tl))
+  _tlPromise ??= fetch(tlottieWasmUrl)
+    .then((r) => {
+      if (!r.ok) throw new Error(`tlottie.wasm: HTTP ${r.status}`);
+      return r.arrayBuffer();
+    })
+    .then((bytes) => WebAssembly.instantiate(bytes, {}))
+    .then(({ instance }) => (_tl = instance.exports))
     .catch((e) => {
       _tlPromise = null;
       throw e;
