@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Agecord",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "End-to-end post-quantum age encryption for Discord.",
   "browser_specific_settings": {
     "gecko": {
@@ -70,7 +70,7 @@
         "content/file-crypto-worker.js",
         "content/cdn-bridge.html",
         "lib/agecord-message.min.js",
-        "lib/tlottie.min.js"
+        "lib/tlottie.wasm"
       ],
       "matches": [
         "https://discord.com/*"
