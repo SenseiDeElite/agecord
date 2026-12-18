@@ -3981,15 +3981,8 @@ async function keyFingerprint(recipient) {
 
 document.getElementById("btn-back-about").addEventListener("click", showMain);
 
-const _aboutLinks = {
-  "about-repo-link": "https://github.com/SenseiDeElite/agecord",
-  "about-license-link":
-    "https://github.com/SenseiDeElite/agecord/blob/main/LICENSE",
-};
-Object.entries(_aboutLinks).forEach(([id, url]) => {
-  document.getElementById(id).addEventListener("click", () => {
-    browser.tabs.create({ url });
-  });
+document.getElementById("about-repo-link").addEventListener("click", () => {
+  browser.tabs.create({ url: "https://github.com/SenseiDeElite/agecord" });
 });
 
 document.getElementById("about-notices-link").addEventListener("click", () => {
