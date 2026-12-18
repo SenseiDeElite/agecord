@@ -4,7 +4,7 @@
  */
 :root {
     .agc {
-        color-scheme: dark;
+        color-scheme: dark light;
 
         --agc-brand: #612ccc;
         --agc-cool: 275;
@@ -20,7 +20,6 @@
         --agc-ink-2: light-dark(oklch(.45 .012 var(--agc-cool)), oklch(.74 .010 var(--agc-cool)));
         --agc-ink-3: light-dark(oklch(.52 .012 var(--agc-cool)), oklch(.60 .010 var(--agc-cool)));
         --agc-hair: light-dark(oklch(.2 .02 var(--agc-cool) / .10), oklch(1 0 0 / .08));
-        --agc-press: light-dark(oklch(.2 .02 var(--agc-cool) / .07), oklch(1 0 0 / .08));
 
         --agc-accent: light-dark(var(--agc-brand), oklch(from var(--agc-brand) .80 .108 h));
         --agc-lit: oklch(from var(--agc-brand) .72 .157 h);
@@ -184,9 +183,9 @@
         user-select: none;
         background: var(--agc-tile-3);
         box-shadow: inset 0 0 0 1px var(--agc-hair);
-        transition: filter 0.2s var(--agc-ease-effects);
+        transition: background-color 0.2s var(--agc-ease-effects);
         &:hover {
-            filter: brightness(1.15);
+            background: color-mix(in oklab, var(--agc-tile-3), var(--agc-ink) 8%);
         }
     }
     .agc-quote {
@@ -303,10 +302,6 @@
         }
         &.is-accent {
             color: var(--agc-accent);
-        }
-        &.is-icon {
-            width: 28px;
-            padding: 0;
         }
         &.copied {
             background: oklch(from var(--agc-lit) l c h / .2);
