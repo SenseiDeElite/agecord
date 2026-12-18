@@ -179,6 +179,5 @@ Open the About page from the info icon in the main popup. It displays:
 
 - The extension name and current version.
 - A **Source code** link to the GitHub repository.
-- The **GNU GPL v3.0** license.
-- A **Third-party notices** link, covering third-party attributions.
+- A **Licenses** link, opening the Agecord license (GNU GPL v3.0) followed by third-party notices.
 - A reminder that Agecord is not affiliated with Discord Inc. and is a research project to be used at your own risk.
