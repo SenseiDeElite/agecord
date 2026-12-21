@@ -1,9 +1,5 @@
 ## Troubleshooting
 
-Make sure the following permissions are enabled in Firefox, or the extension won't work:
-- `Access your data for https://discord.com`
-- `Access your data for https://cdn.discordapp.com`
-
 ### Requirements
 
 | Requirement | Chromium | Firefox |
@@ -15,8 +11,9 @@ Make sure the following permissions are enabled in Firefox, or the extension won
 | Corner shape (v0.9.0) | v139 | N/A |
 | Animated SVG icon (v0.9.1) | N/A | v62.0 |
 
-
 Compatibility can change at any time. Make sure your browser is up-to-date.
+
+## Chromium-based
 
 ### "This extension is not listed in the Chrome Web Store and may have been added without your knowledge."
 
@@ -31,3 +28,9 @@ If you trust the extension, you can bypass this check for it specifically, witho
 3. Replace the `policies.json` from that project with the one downloaded in step 1.
 4. Follow the [`README.md`](https://github.com/SenseiDeElite/chromium-policies.json#%EF%B8%8F-installation) instructions to apply the policy.
 5. The extension should now be allowlisted automatically. If needed, repeat the normal installation steps.
+
+## Firefox-based
+
+Make sure the following permissions are enabled in Firefox, or the extension won't work:
+- `Access your data for https://discord.com`
+- `Access your data for https://cdn.discordapp.com`
