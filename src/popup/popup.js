@@ -3985,6 +3985,10 @@ document.getElementById("about-repo-link").addEventListener("click", () => {
   browser.tabs.create({ url: "https://github.com/SenseiDeElite/agecord" });
 });
 
+document.getElementById("about-usage-link").addEventListener("click", () => {
+  browser.tabs.create({ url: browser.runtime.getURL("popup/usage.html") });
+});
+
 document.getElementById("about-notices-link").addEventListener("click", () => {
   browser.tabs.create({ url: browser.runtime.getURL("popup/licenses.html") });
 });
