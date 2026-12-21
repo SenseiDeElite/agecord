@@ -1140,6 +1140,80 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
+
+    .page a.row {
+        color: inherit;
+        text-decoration: none;
+    }
+    a.row:active {
+        background: color-mix(in oklab, var(--tile), var(--ink) 9%);
+    }
+    @media (hover: hover) {
+        a.row:hover {
+            background: var(--press);
+        }
+    }
+    .toc .row {
+        min-height: 48px;
+        padding-block: 6px;
+    }
+    .toc .row-end {
+        font-size: 15px;
+    }
+
+    .doc {
+        padding: 16px 18px 18px;
+        font: 450 15px/22px var(--font);
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+        h3 {
+            margin-bottom: 10px;
+            font: 700 17px/24px var(--font);
+            letter-spacing: -.022em;
+            text-wrap: balance;
+            scroll-margin-top: 8px;
+        }
+        :is(p, ul, ol) + :is(p, ul, ol) {
+            margin-top: 10px;
+        }
+        p.doc-step {
+            font-size: 15.5px;
+        }
+        p.doc-step:not(:first-child) {
+            margin-top: 18px;
+        }
+        p.doc-step + :is(ul, ol) {
+            margin-top: 6px;
+        }
+        :is(ul, ol) {
+            padding-inline-start: 1.45em;
+        }
+        li + li {
+            margin-top: 6px;
+        }
+        li > :is(ul, ol) {
+            margin-top: 6px;
+        }
+        li > p + :is(p, ul, ol) {
+            margin-top: 8px;
+        }
+        li::marker {
+            color: var(--ink-3);
+            font-weight: 620;
+        }
+        strong {
+            font-weight: 650;
+        }
+        code {
+            padding: 1px 6px;
+            border-radius: 8px;
+            corner-shape: var(--corner);
+            background: var(--tile-2);
+            box-shadow: inset 0 0 0 1px var(--hair);
+            font: 500 .86em var(--mono);
+            letter-spacing: 0;
+        }
+    }
 }
 @layer controls {
     .btn {
