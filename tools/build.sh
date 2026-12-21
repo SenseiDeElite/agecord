@@ -46,6 +46,7 @@ SRC_SHARED=(
   'popup/popup.css'
   'popup/popup.html'
   'popup/popup.js'
+  'popup/usage.html'
 )
 SRC_CHROMIUM_ONLY=(
   'assets/agecord-512.png'
