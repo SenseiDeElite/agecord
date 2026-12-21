@@ -1,0 +1,354 @@
+<!--
+  This source code is licensed under the GNU General Public License v3.0 (GPL-3.0).
+  See the full license text: https://github.com/SenseiDeElite/agecord/blob/main/LICENSE
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <title>Agecord — Usage</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="seal-rim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/>
+      </linearGradient>
+      <linearGradient id="seal-sheen" x1=".2" y1="0" x2=".7" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/>
+      </linearGradient>
+      <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 7.25C10.6 6 8.5 5.25 6 5.25h-.5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1H6c2.5 0 4.6.7 6 2z" fill="currentColor" fill-opacity=".18"/>
+        <path d="M12 7.25C13.4 6 15.5 5.25 18 5.25h.5a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H18c-2.5 0-4.6.7-6 2z"/>
+      </symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+    </defs>
+  </svg>
+
+    <main class="page">
+        <div class="page-col">
+            <div class="hero">
+                <span class="seal seal-lg is-lit" aria-hidden="true">
+          <svg class="seal-shape" viewBox="0 0 100 100"><path class="seal-body"/><path class="seal-sheen"/></svg>
+          <svg class="ic glyph g-closed"><use href="#i-book"/></svg>
+        </span>
+                <h1>Usage Guide</h1>
+            </div>
+
+            <p class="note">
+                This guide covers every screen and action available in the extension popup, plus how encryption behaves in Discord.
+            </p>
+
+            <nav aria-labelledby="toc-title">
+                <h2 class="sect" id="toc-title">Contents</h2>
+                <div class="tiles toc">
+                    <a class="row" href="#first-time-setup">
+                        <span class="row-main"><span class="row-title">First Time Setup</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#unlocking-the-extension">
+                        <span class="row-main"><span class="row-title">Unlocking the Extension</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#importing-an-existing-keypair">
+                        <span class="row-main"><span class="row-title">Importing an Existing Keypair</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#main-popup">
+                        <span class="row-main"><span class="row-title">Main Popup</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#my-public-key-page">
+                        <span class="row-main"><span class="row-title">My Public Key Page</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#adding-a-recipient">
+                        <span class="row-main"><span class="row-title">Adding a Recipient</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#importing-and-exporting-contacts">
+                        <span class="row-main"><span class="row-title">Importing and Exporting Contacts</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#managing-an-existing-entry">
+                        <span class="row-main"><span class="row-title">Managing an Existing Entry</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#sending-messages">
+                        <span class="row-main"><span class="row-title">Sending Messages</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#receiving-messages">
+                        <span class="row-main"><span class="row-title">Receiving Messages</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#toggling-encryption">
+                        <span class="row-main"><span class="row-title">Toggling Encryption</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                    <a class="row" href="#about-page">
+                        <span class="row-main"><span class="row-title">About Page</span></span>
+                        <svg class="ic row-end" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                    </a>
+                </div>
+            </nav>
+
+            <section aria-labelledby="first-time-setup">
+                <h2 class="sect" id="first-time-setup">First Time Setup</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <ol>
+                        <li>
+                        <p>Click the extension icon in your toolbar. On first run you will see the <strong>Create your keypair</strong> screen.</p>
+                        </li>
+                        <li>
+                        <p>Choose a passphrase and type it into <strong>Passphrase</strong>, then repeat it in <strong>Confirm passphrase</strong>. A new passphrase must:</p>
+                        <ul>
+                        <li>be <strong>16 to 128 characters</strong> long,</li>
+                        <li>include an uppercase letter (A–Z), a lowercase letter (a–z), a number (0–9), and a special character (<code>!@#$%^&amp;*</code>).</li>
+                        </ul>
+                        <p>The strength bar under the fields gives live feedback. The same rules apply every time you set a new passphrase: during setup, when importing a keypair, when choosing an export passphrase, and when changing your passphrase.</p>
+                        </li>
+                        <li>
+                        <p>Click <strong>Generate keypair</strong> to create and locally store your keys. Keep the window open until it finishes.</p>
+                        </li>
+                        <li>
+                        <p>Open <strong>My public key</strong> and click <strong>Copy</strong> to share your public key with a contact.</p>
+                        </li>
+                        </ol>
+                        <p>If you already have a keypair from an earlier export, click <strong>Import existing keypair</strong> instead. See <a href="#importing-an-existing-keypair">Importing an Existing Keypair</a>.</p>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="unlocking-the-extension">
+                <h2 class="sect" id="unlocking-the-extension">Unlocking the Extension</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>If the extension is locked, you will see the <strong>Unlock Agecord</strong> screen.</p>
+                        <ol>
+                        <li>Enter your current passphrase in the <strong>Passphrase</strong> field.</li>
+                        <li>Click <strong>Unlock</strong> to decrypt your local keypair and contacts for the session.</li>
+                        </ol>
+                        <p>After <strong>3 consecutive wrong passphrases</strong>, unlocking is disabled for <strong>10 minutes</strong> and a countdown is shown. The lockout survives closing the popup.</p>
+                        <p>If you do not remember your passphrase and want to start fresh, click <strong>Set up new keypair</strong>. This opens the <strong>Erase everything?</strong> confirmation dialog:</p>
+                        <ul>
+                        <li>This permanently deletes your keypair and all contacts.</li>
+                        <li>Encrypted messages become unreadable forever unless you have a backup.</li>
+                        <li>Only proceed if you have forgotten your passphrase.</li>
+                        <li>Type <code>CONFIRM</code> in the text field, then click <strong>Erase</strong>. Click <strong>Cancel</strong> to back out instead.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="importing-an-existing-keypair">
+                <h2 class="sect" id="importing-an-existing-keypair">Importing an Existing Keypair</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>On the <strong>Create your keypair</strong> screen, click <strong>Import existing keypair</strong>.</p>
+                        <ol>
+                        <li>Paste your <strong>Encrypted private key blob</strong> (see <a href="#advanced-options">Export private key</a>).</li>
+                        <li>Enter the <strong>Export passphrase</strong> that was used when the blob was created.</li>
+                        <li>Choose a <strong>New passphrase</strong> for this device and repeat it in <strong>Confirm new passphrase</strong>. It must meet the <a href="#first-time-setup">passphrase rules</a>.</li>
+                        <li>Click <strong>Import &amp; unlock</strong>. Keep the window open until it finishes.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="main-popup">
+                <h2 class="sect" id="main-popup">Main Popup</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Once unlocked, the main popup shows:</p>
+                        <ul>
+                        <li>A <strong>Lock session</strong> button (lock icon) at the top left, which locks the extension until you enter your passphrase again.</li>
+                        <li><strong>My public key</strong> (key icon) and <strong>About</strong> (info icon) buttons at the top right.</li>
+                        <li>An <strong>Encryption</strong> switch, which turns the extension's message encryption and decryption on or off. Beneath it, a status line reads <strong>Armed for N recipients</strong> when on, or <strong>Paused. Messages send as plain text.</strong> when off.</li>
+                        <li>A <strong>Search</strong> field to filter your list by name.</li>
+                        <li>A <strong>Contacts</strong> list with <strong>Export contacts</strong> and <strong>Import contacts</strong> icons. Each entry shows its name and a subtitle: <strong>Direct message</strong>, <strong>Group</strong> with its member count, or <strong>Server</strong> with its member count.</li>
+                        <li>An <strong>Add</strong> button at the bottom to add a new recipient.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="my-public-key-page">
+                <h2 class="sect" id="my-public-key-page">My Public Key Page</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Open this page from the key icon in the main popup.</p>
+                        <ul>
+                        <li><strong>Public key</strong> box displays your full public key, with a <strong>Copy</strong> button to copy it to your clipboard for sharing with contacts.</li>
+                        <li><strong>SHAKE256 fingerprint</strong> shows a 64-byte fingerprint of your public key, broken into groups for easy comparison. Verify a contact's key out-of-band by comparing fingerprints directly with them.</li>
+                        </ul>
+                    </div>
+                    <div class="doc">
+                        <h3 id="advanced-options">Advanced Options</h3>
+                        <p>Below the fingerprint, an <strong>Advanced</strong> section provides:</p>
+                        <p class="doc-step"><strong>Change passphrase</strong></p>
+                        <ol>
+                        <li>Click <strong>Change passphrase</strong>.</li>
+                        <li>Enter your <strong>Current passphrase</strong>.</li>
+                        <li>Enter a <strong>New passphrase</strong> and repeat it in <strong>Confirm new passphrase</strong>. It must meet the <a href="#first-time-setup">passphrase rules</a> and differ from your current one.</li>
+                        <li>Click <strong>Change passphrase</strong>. Your data is re-encrypted with the new passphrase and you are asked to unlock again. Click <strong>Cancel</strong> to back out.</li>
+                        </ol>
+                        <p class="doc-step"><strong>Export private key</strong></p>
+                        <ol>
+                        <li>Click <strong>Export private key</strong> to open the <strong>Export key</strong> sheet.</li>
+                        <li>Enter your <strong>Unlock passphrase</strong>.</li>
+                        <li>Enter a separate <strong>Export passphrase</strong> and repeat it in <strong>Confirm export passphrase</strong>. It must meet the <a href="#first-time-setup">passphrase rules</a>. The exported blob is encrypted with Argon2id and XChaCha20-Poly1305 using this export passphrase.</li>
+                        <li>Click <strong>Encrypt &amp; show</strong> to reveal the <strong>Encrypted key blob</strong>, or <strong>Cancel</strong> to back out.</li>
+                        <li>Click <strong>Copy &amp; close</strong> to copy the blob, or <strong>Close</strong> / <strong>Done</strong> to dismiss it.</li>
+                        <li>Store both the encrypted blob and the export passphrase in a trusted password manager. Anyone with both can fully restore your keypair.</li>
+                        </ol>
+                        <p class="doc-step"><strong>Regenerate keypair</strong></p>
+                        <ol>
+                        <li>Click <strong>Regenerate keypair</strong>.</li>
+                        <li>A confirmation dialog warns that this creates a new keypair, all previous encrypted messages become unreadable, and contacts are disabled.</li>
+                        <li>Type <code>CONFIRM</code> and click <strong>Regenerate</strong> to proceed, or <strong>Cancel</strong> to back out.</li>
+                        </ol>
+                        <p class="doc-step"><strong>Clear storage</strong></p>
+                        <ol>
+                        <li>Click <strong>Clear storage</strong>.</li>
+                        <li>The <strong>Clear all data?</strong> dialog warns that this permanently deletes your keypair and all contacts, and that encrypted messages become unreadable without a backup.</li>
+                        <li>Type <code>CONFIRM</code> and click <strong>Erase</strong> to proceed, or <strong>Cancel</strong> to back out.</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="adding-a-recipient">
+                <h2 class="sect" id="adding-a-recipient">Adding a Recipient</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Click <strong>Add</strong> from the main popup to open the <strong>New entry</strong> screen. Choose a type with the <strong>Contact</strong>, <strong>Group</strong>, or <strong>Server</strong> selector at the top. Click <strong>Save</strong> in the top right when done. IDs must be numeric.</p>
+                        <p>You can store up to 1,000 contacts and 200 servers.</p>
+                    </div>
+                    <div class="doc">
+                        <h3 id="adding-a-contact">Adding a Contact</h3>
+                        <ol>
+                        <li>Set the type to <strong>Contact</strong>.</li>
+                        <li>Paste the numerical <strong>Channel ID</strong> of your direct message (found in the Discord URL as <code>discord.com/channels/@me/CHANNEL_ID</code>).</li>
+                        <li>Enter a <strong>Name</strong> for the contact.</li>
+                        <li>Paste their <strong>Public key</strong> (it looks like <code>age1pq1...;mldsa87:...</code>).</li>
+                        <li>Click <strong>Save</strong>.</li>
+                        </ol>
+                        <p>Each contact must have a unique name and public key.</p>
+                    </div>
+                    <div class="doc">
+                        <h3 id="adding-a-group">Adding a Group</h3>
+                        <ol>
+                        <li>Set the type to <strong>Group</strong>.</li>
+                        <li>Paste the <strong>Channel ID</strong> of the group chat (found in the Discord URL as <code>discord.com/channels/@me/CHANNEL_ID</code>).</li>
+                        <li>Enter a <strong>Name</strong> for the group.</li>
+                        <li>Under <strong>Members</strong>, click <strong>Select members</strong>. Use the search field to find existing contacts, then check each contact who should be able to read encrypted messages in that group. A group can have up to 10 members.</li>
+                        <li>Click <strong>Done</strong>, then <strong>Save</strong>.</li>
+                        </ol>
+                    </div>
+                    <div class="doc">
+                        <h3 id="adding-a-server">Adding a Server</h3>
+                        <ol>
+                        <li>Set the type to <strong>Server</strong>.</li>
+                        <li>Paste the <strong>Server ID</strong> (found in the Discord URL as <code>discord.com/channels/SERVER_ID/CHANNEL_ID</code>).</li>
+                        <li>Enter a <strong>Name</strong> for the server.</li>
+                        <li>Under <strong>Members</strong>, click <strong>Select members</strong>. Use the search field to find existing contacts, then check each contact who should be able to read encrypted messages in that server.</li>
+                        <li>Click <strong>Done</strong>, then <strong>Save</strong>.</li>
+                        </ol>
+                        <p>A server entry applies to every channel in that server. A group or server needs at least one member before it will encrypt anything.</p>
+                        <p>All sides need to have added each other before encrypted messaging works correctly.</p>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="importing-and-exporting-contacts">
+                <h2 class="sect" id="importing-and-exporting-contacts">Importing and Exporting Contacts</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p class="doc-step"><strong>Import</strong></p>
+                        <ol>
+                        <li>Click the <strong>Import contacts</strong> icon (upload arrow) in the main popup's Contacts section. This opens an <strong>Import contacts</strong> page in a new tab.</li>
+                        <li>Click <strong>Choose file</strong> and select your Agecord contacts JSON export file.</li>
+                        <li>When the import finishes, a dialog reports <strong>Import complete</strong> or <strong>Import failed</strong>. Click <strong>Done</strong>; the extra tab closes.</li>
+                        </ol>
+                        <p>Only version 2 exports are accepted. Entries that are invalid, duplicated within the file, or already present in your list are skipped, as are groups and servers whose members cannot be matched to your contacts and anything past the contact or server limits. Your existing entries are never overwritten.</p>
+                        <p class="doc-step"><strong>Export</strong></p>
+                        <p>Click the <strong>Export contacts</strong> icon (download arrow) to save your current contacts to <code>agecord_YYYY-MM-DD.json</code>.</p>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="managing-an-existing-entry">
+                <h2 class="sect" id="managing-an-existing-entry">Managing an Existing Entry</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Click an entry in the main popup list to open its detail card.</p>
+                        <p><strong>Contacts</strong> show the name, <strong>Direct message</strong>, and the contact's <strong>SHAKE256 fingerprint</strong>. <strong>Groups</strong> and <strong>servers</strong> show their name, member count, and the <strong>Channel ID</strong> or <strong>Server ID</strong>.</p>
+                        <p>Every card has:</p>
+                        <ul>
+                        <li>An <strong>Encrypt to this contact</strong> toggle (<strong>Encrypt in this group</strong> or <strong>Encrypt in this server</strong> for those types), to enable or disable encryption for that specific recipient without turning off global encryption.</li>
+                        <li><strong>Edit contact</strong> (or <strong>Edit group</strong> / <strong>Edit server</strong>). The edit screen lets you update the ID, name, and, for contacts, the <strong>Public key</strong>; for groups and servers you can also change the members. Click <strong>Save</strong> to keep your changes.</li>
+                        <li><strong>Delete contact</strong> (or <strong>Delete group</strong> / <strong>Delete server</strong>), which opens a <strong>Delete recipient?</strong> confirmation. Click <strong>Delete</strong> to confirm, or <strong>Cancel</strong> to back out. Deleting removes the entry permanently.</li>
+                        <li>A close button to return to the main popup without making changes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="sending-messages">
+                <h2 class="sect" id="sending-messages">Sending Messages</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <ol>
+                        <li>Make sure the <strong>Encryption</strong> switch is on, the extension is unlocked, and the recipient, group, or server has been added with its toggle enabled.</li>
+                        <li>Type your message in Discord as normal and press <strong>Enter</strong>. The extension intercepts the key press, encrypts and signs the message, and attaches it to your Discord message as an <code>.age</code> file. The text box is cleared.</li>
+                        <li>Press <strong>Enter</strong> again to confirm sending, as Discord would for any attachment.</li>
+                        </ol>
+                        <p>Encrypted messages are sent as <code>.age</code> file attachments in Discord.</p>
+                        <ul>
+                        <li>Messages longer than 4,000 characters are sent in full as an encrypted file attachment instead of being cut short.</li>
+                        <li>Files you attach to a message in an encrypted channel are encrypted too, up to just under 1 GiB per file.</li>
+                        </ul>
+                        <p>If encryption is off, the extension is locked, or the channel has no enabled entry with recipients, messages are sent as normal <strong>plain text</strong>. Check the status line under the <strong>Encryption</strong> switch if you are unsure.</p>
+                    </div>
+                    <div class="doc">
+                        <h3 id="forum-posts-and-new-threads-are-not-encrypted">Forum posts and new threads are not encrypted</h3>
+                        <p>A forum post or a new thread does not have a channel yet, so there is nothing to bind an encrypted message to. While you are creating one, Agecord leaves Discord alone: the text and any files you add to the <strong>Create Post</strong> or <strong>Create Thread</strong> panel are sent <strong>unencrypted</strong>. Once the post or thread exists, messages you send inside it are encrypted as usual.</p>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="receiving-messages">
+                <h2 class="sect" id="receiving-messages">Receiving Messages</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Received encrypted messages are automatically decrypted and shown inline in Discord with a lock badge, provided the sender has been added as a contact with a matching public key. While the extension is locked or the <strong>Encryption</strong> switch is off, encrypted messages are shown as placeholders instead.</p>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="toggling-encryption">
+                <h2 class="sect" id="toggling-encryption">Toggling Encryption</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Use the <strong>Encryption</strong> switch at the top of the main popup to enable or disable the extension's encryption and decryption globally without affecting your stored keys or contacts.</p>
+                    </div>
+                </div>
+            </section>
+            <section aria-labelledby="about-page">
+                <h2 class="sect" id="about-page">About Page</h2>
+                <div class="tiles">
+                    <div class="doc">
+                        <p>Open the About page from the info icon in the main popup. It displays:</p>
+                        <ul>
+                        <li>The extension name and current version.</li>
+                        <li>A <strong>Source code</strong> link to the GitHub repository.</li>
+                        <li>A <strong>Usage</strong> link, opening this usage guide in a new tab.</li>
+                        <li>A <strong>Licenses</strong> link, opening the Agecord license (GNU GPL v3.0) followed by third-party notices.</li>
+                        <li>A reminder that Agecord is not affiliated with Discord Inc. and is a research project to be used at your own risk.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</body>
+
+</html>
