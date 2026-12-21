@@ -47,7 +47,7 @@ SOFTWARE.
 ```
 
 ## [self_cell 1.3.0](https://github.com/Voultapher/self_cell)
-[Apache License 2.0](https://opensource.org/license/apache-2-0)
+[Apache License 2.0](https://choosealicense.com/licenses/apache-2.0/)
 ```
                                  Apache License
                            Version 2.0, January 2004
@@ -253,7 +253,7 @@ SOFTWARE.
 ```
 
 ## [subtle 2.6.1](https://github.com/dalek-cryptography/subtle)
-[BSD 3-Clause "New" or "Revised" License](https://opensource.org/license/bsd-3-clause)
+[BSD 3-Clause "New" or "Revised" License](https://choosealicense.com/licenses/bsd-3-clause/)
 ```
 Copyright (c) 2016-2017 Isis Agora Lovecruft, Henry de Valence. All rights reserved.
 Copyright (c) 2016-2024 Isis Agora Lovecruft. All rights reserved.
@@ -287,7 +287,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ## [curve25519-dalek 5.1.0](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek)
-[BSD 3-Clause "New" or "Revised" License](https://opensource.org/license/bsd-3-clause)
+[BSD 3-Clause "New" or "Revised" License](https://choosealicense.com/licenses/bsd-3-clause/)
 ```
 Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.
 Copyright (c) 2016-2021 Henry de Valence. All rights reserved.
@@ -322,7 +322,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ## [x25519-dalek 3.0.0](https://github.com/dalek-cryptography/curve25519-dalek/tree/main/x25519-dalek)
-[BSD 3-Clause "New" or "Revised" License](https://opensource.org/license/bsd-3-clause)
+[BSD 3-Clause "New" or "Revised" License](https://choosealicense.com/licenses/bsd-3-clause/)
 ```
 Copyright (c) 2017-2021 isis agora lovecruft. All rights reserved.
 Copyright (c) 2019-2021 DebugSteven. All rights reserved.
@@ -356,7 +356,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
 ## [cfg-if 1.0.5](https://github.com/rust-lang/cfg-if), [js-sys 0.3.107](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys), [toml 0.5.11](https://github.com/toml-rs/toml), [wasm-bindgen-macro-support 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support), [wasm-bindgen-macro 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro), [wasm-bindgen-shared 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared), [wasm-bindgen 0.2.130](https://github.com/wasm-bindgen/wasm-bindgen)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014 Alex Crichton
 
@@ -386,7 +386,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [mime 0.3.18](https://github.com/hyperium/mime)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014 Sean McArthur
 
@@ -410,7 +410,7 @@ THE SOFTWARE.
 ```
 
 ## [base64ct 1.8.3](https://github.com/RustCrypto/formats)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014 Steve "Sc00bz" Thomas (steve at tobtu dot com)
 Copyright (c) 2021-2025 The RustCrypto Project Developers
@@ -441,7 +441,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [base16ct 1.0.0](https://github.com/RustCrypto/formats)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014 Steve "Sc00bz" Thomas (steve at tobtu dot com)
 Copyright (c) 2022-2025 The RustCrypto Project Developers
@@ -472,7 +472,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [bitflags 2.13.2](https://github.com/bitflags/bitflags), [log 0.4.35](https://github.com/rust-lang/log), [num-traits 0.2.19](https://github.com/rust-num/num-traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014 The Rust Project Developers
 
@@ -502,7 +502,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [nom 8.0.0](https://github.com/rust-bakery/nom)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014-2019 Geoffroy Couprie
 
@@ -527,7 +527,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## [unicase 2.10.0](https://github.com/seanmonstar/unicase)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2014-2026 Sean McArthur
 
@@ -551,7 +551,7 @@ THE SOFTWARE.
 ```
 
 ## [hkdf 0.13.0](https://github.com/RustCrypto/KDFs/)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2015-2018 Vlad Filippov
 Copyright (c) 2018-2021 RustCrypto Developers
@@ -582,7 +582,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [poly1305 0.9.1](https://github.com/RustCrypto/universal-hashes)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2015-2026 The RustCrypto Project Developers
 
@@ -612,7 +612,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [futures-channel 0.3.34](https://github.com/rust-lang/futures-rs), [futures-core 0.3.34](https://github.com/rust-lang/futures-rs), [futures-executor 0.3.34](https://github.com/rust-lang/futures-rs), [futures-io 0.3.34](https://github.com/rust-lang/futures-rs), [futures-macro 0.3.34](https://github.com/rust-lang/futures-rs), [futures-sink 0.3.34](https://github.com/rust-lang/futures-rs), [futures-task 0.3.34](https://github.com/rust-lang/futures-rs), [futures-util 0.3.34](https://github.com/rust-lang/futures-rs), [futures 0.3.34](https://github.com/rust-lang/futures-rs)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2016 Alex Crichton
 Copyright (c) 2017 The Tokio Authors
@@ -643,7 +643,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [lock_api 0.4.14](https://github.com/Amanieu/parking_lot), [parking_lot 0.12.5](https://github.com/Amanieu/parking_lot), [parking_lot_core 0.9.12](https://github.com/Amanieu/parking_lot), [rustc_version 0.4.1](https://github.com/djc/rustc-version-rs)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2016 The Rust Project Developers
 
@@ -673,7 +673,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [scopeguard 1.2.0](https://github.com/bluss/scopeguard)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
 
@@ -703,7 +703,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [cipher 0.5.2](https://github.com/RustCrypto/traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2016-2025 RustCrypto Developers
 
@@ -733,7 +733,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [sha2 0.11.3](https://github.com/RustCrypto/hashes)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2016-2026 The RustCrypto Project Developers
 Copyright (c) 2016 Artyom Pavlov
@@ -766,7 +766,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [hmac 0.13.0](https://github.com/RustCrypto/MACs)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017 Artyom Pavlov
 
@@ -796,7 +796,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [pbkdf2 0.13.0](https://github.com/RustCrypto/password-hashes)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017 Artyom Pavlov
 Copyright (c) 2018-2023 The RustCrypto Project Developers
@@ -827,7 +827,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [bech32 0.12.0](https://github.com/rust-bitcoin/rust-bech32)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017 Clark Moody
 
@@ -857,7 +857,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [redox_syscall 0.5.18](https://gitlab.redox-os.org/redox-os/syscall)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017 Redox OS Developers
 
@@ -884,7 +884,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## [arc-swap 1.9.5](https://github.com/vorner/arc-swap)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017 arc-swap developers
 
@@ -914,7 +914,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [digest 0.11.3](https://github.com/RustCrypto/traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017-2025 RustCrypto Developers
 Copyright (c) 2017 Artyom Pavlov
@@ -945,7 +945,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [blake2 0.11.0](https://github.com/RustCrypto/hashes)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2017-2026 The RustCrypto Project Developers
 Copyright (c) 2017 Artyom Pavlov
@@ -976,8 +976,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [autocfg 1.5.1](https://github.com/cuviper/autocfg)
-[MIT License](https://opensource.org/license/MIT)
+## [autocfg 1.5.2](https://github.com/cuviper/autocfg)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018 Josh Stone
 
@@ -1006,8 +1006,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [smallvec 1.16.6](https://github.com/smallvec/smallvec)
-[MIT License](https://opensource.org/license/MIT)
+## [smallvec 1.16.7](https://github.com/smallvec/smallvec)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018 The Servo Project Developers
 
@@ -1036,8 +1036,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [block-buffer 0.12.1](https://github.com/RustCrypto/utils)
-[MIT License](https://opensource.org/license/MIT)
+## [block-buffer 0.12.3](https://github.com/RustCrypto/utils)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018-2025 The RustCrypto Project Developers
 
@@ -1067,7 +1067,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [signature 3.0.0](https://github.com/RustCrypto/traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018-2026 RustCrypto Developers
 
@@ -1097,7 +1097,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [rand_core 0.10.1](https://github.com/rust-random/rand_core)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018-2026 The Rand Project Developers
 
@@ -1126,8 +1126,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [keccak 0.2.2](https://github.com/RustCrypto/sponges), [zeroize 1.9.2](https://github.com/RustCrypto/utils)
-[MIT License](https://opensource.org/license/MIT)
+## [keccak 0.2.4](https://github.com/RustCrypto/sponges), [zeroize 1.9.2](https://github.com/RustCrypto/utils)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -1156,8 +1156,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [getrandom 0.4.3](https://github.com/rust-random/getrandom)
-[MIT License](https://opensource.org/license/MIT)
+## [getrandom 0.4.4](https://github.com/rust-random/getrandom)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2018-2026 The rust-random Project Developers
 Copyright (c) 2014 The Rust Project Developers
@@ -1188,7 +1188,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [slab 0.4.12](https://github.com/tokio-rs/slab)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2019 Carl Lerche
 
@@ -1218,7 +1218,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [bumpalo 3.20.4](https://github.com/fitzgen/bumpalo)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2019 Nick Fitzgerald
 
@@ -1248,7 +1248,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [universal-hash 0.6.1](https://github.com/RustCrypto/traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2019-2025 RustCrypto Developers
 
@@ -1278,7 +1278,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [chacha20 0.10.2](https://github.com/RustCrypto/stream-ciphers), [chacha20poly1305 0.11.0](https://github.com/RustCrypto/AEADs), [zeroize_derive 1.5.0](https://github.com/RustCrypto/utils)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 
@@ -1308,7 +1308,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [salsa20 0.11.0](https://github.com/RustCrypto/stream-ciphers)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 Copyright (c) 2019 Eric McCorkle
@@ -1339,7 +1339,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [aead 0.6.1](https://github.com/RustCrypto/traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2019-2026 The RustCrypto Project Developers
 Copyright (c) 2019 MobileCoin, LLC
@@ -1370,7 +1370,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [p384 0.14.0](https://github.com/RustCrypto/elliptic-curves)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2020-2021 RustCrypto Developers
 
@@ -1400,7 +1400,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [primeorder 0.14.0](https://github.com/RustCrypto/elliptic-curves)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2020-2023 RustCrypto Developers
 
@@ -1429,8 +1429,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [elliptic-curve 0.14.3](https://github.com/RustCrypto/traits), [p256 0.14.0](https://github.com/RustCrypto/elliptic-curves), [p521 0.14.0](https://github.com/RustCrypto/elliptic-curves)
-[MIT License](https://opensource.org/license/MIT)
+## [elliptic-curve 0.14.3](https://github.com/RustCrypto/traits), [p256 0.14.0](https://github.com/RustCrypto/elliptic-curves), [p521 0.14.1](https://github.com/RustCrypto/elliptic-curves)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2020-2026 RustCrypto Developers
 
@@ -1459,8 +1459,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [const-oid 0.10.3](https://github.com/RustCrypto/formats), [cpufeatures 0.3.1](https://github.com/RustCrypto/utils), [der 0.8.3](https://github.com/RustCrypto/formats)
-[MIT License](https://opensource.org/license/MIT)
+## [const-oid 0.10.3](https://github.com/RustCrypto/formats), [cpufeatures 0.3.2](https://github.com/RustCrypto/utils), [der 0.8.3](https://github.com/RustCrypto/formats)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 
@@ -1490,7 +1490,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [sha3 0.12.0](https://github.com/RustCrypto/hashes)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2020-2026 The RustCrypto Project Developers
 Copyright (c) 2016-2023 Artyom Pavlov, Marek Kotewicz
@@ -1524,7 +1524,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [crypto-common 0.2.2](https://github.com/RustCrypto/traits), [kem 0.3.0](https://github.com/RustCrypto/traits)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2021-2026 RustCrypto Developers
 
@@ -1553,8 +1553,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [argon2 0.6.0](https://github.com/RustCrypto/password-hashes), [crypto-bigint 0.7.11](https://github.com/RustCrypto/crypto-bigint), [scrypt 0.12.0](https://github.com/RustCrypto/password-hashes), [sec1 0.8.1](https://github.com/RustCrypto/formats)
-[MIT License](https://opensource.org/license/MIT)
+## [argon2 0.6.0](https://github.com/RustCrypto/password-hashes), [crypto-bigint 0.7.12](https://github.com/RustCrypto/crypto-bigint), [scrypt 0.12.0](https://github.com/RustCrypto/password-hashes), [sec1 0.8.1](https://github.com/RustCrypto/formats)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2021-2026 The RustCrypto Project Developers
 
@@ -1584,7 +1584,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [inout 0.2.6](https://github.com/RustCrypto/utils)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2022-2025 The RustCrypto Project Developers
 Copyright (c) 2022 Artyom Pavlov
@@ -1614,8 +1614,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [cmov 0.5.4](https://github.com/RustCrypto/utils), [hybrid-array 0.4.15](https://github.com/RustCrypto/hybrid-array)
-[MIT License](https://opensource.org/license/MIT)
+## [cmov 0.5.4](https://github.com/RustCrypto/utils), [hybrid-array 0.4.16](https://github.com/RustCrypto/hybrid-array)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2022-2026 The RustCrypto Project Developers
 
@@ -1645,7 +1645,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [cpubits 0.1.1](https://github.com/RustCrypto/utils)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2023-2026 The RustCrypto Project Developers
 
@@ -1674,38 +1674,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [ml-dsa 0.1.2](https://github.com/RustCrypto/signatures), [primefield 0.14.0](https://github.com/RustCrypto/elliptic-curves)
-[MIT License](https://opensource.org/license/MIT)
-```
-Copyright (c) 2024-2026 RustCrypto Developers
-
-Permission is hereby granted, free of charge, to any
-person obtaining a copy of this software and associated
-documentation files (the "Software"), to deal in the
-Software without restriction, including without
-limitation the rights to use, copy, modify, merge,
-publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software
-is furnished to do so, subject to the following
-conditions:
-
-The above copyright notice and this permission notice
-shall be included in all copies or substantial portions
-of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
-ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
-TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
-SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-DEALINGS IN THE SOFTWARE.
-```
-
-## [ml-kem 0.3.4](https://github.com/RustCrypto/KEMs), [module-lattice 0.2.4](https://github.com/RustCrypto/KEMs), [x-wing 0.1.1](https://github.com/RustCrypto/KEMs/tree/master/x-wing)
-[MIT License](https://opensource.org/license/MIT)
+## [ml-dsa 0.1.3](https://github.com/RustCrypto/signatures), [primefield 0.14.0](https://github.com/RustCrypto/elliptic-curves)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2024-2026 RustCrypto Developers
 
@@ -1728,8 +1698,32 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## [ctutils 0.4.8](https://github.com/RustCrypto/utils)
-[MIT License](https://opensource.org/license/MIT)
+## [ml-kem 0.3.8](https://github.com/RustCrypto/KEMs), [module-lattice 0.2.7](https://github.com/RustCrypto/KEMs), [x-wing 0.1.1](https://github.com/RustCrypto/KEMs/tree/master/x-wing)
+[MIT License](https://choosealicense.com/licenses/mit/)
+```
+Copyright (c) 2024-2026 RustCrypto Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## [ctutils 0.4.9](https://github.com/RustCrypto/utils)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2025-2026 The RustCrypto Project Developers
 
@@ -1759,7 +1753,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [wnaf 0.14.1](https://github.com/RustCrypto/elliptic-curves)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2026 RustCrypto Developers
 Copyright (c) 2018-2025 `group` crate developers
@@ -1790,7 +1784,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [shake 0.1.0](https://github.com/RustCrypto/XOFs), [sponge-cursor 0.1.0](https://github.com/RustCrypto/utils), [turboshake 0.7.1](https://github.com/RustCrypto/XOFs)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) 2026 The RustCrypto Project Developers
 
@@ -1819,8 +1813,8 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## [libc 0.2.191](https://github.com/rust-lang/libc)
-[MIT License](https://opensource.org/license/MIT)
+## [libc 0.2.192](https://github.com/rust-lang/libc)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright (c) The Rust Project Developers
 
@@ -1850,7 +1844,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [fluent-bundle 0.16.0](https://github.com/projectfluent/fluent-rs), [fluent-syntax 0.12.0](https://github.com/projectfluent/fluent-rs), [fluent 0.17.0](https://github.com/projectfluent/fluent-rs), [intl-memoizer 0.5.3](https://github.com/projectfluent/fluent-rs)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright 2017 Mozilla
 
@@ -1873,8 +1867,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## [rand 0.10.4](https://github.com/rust-random/rand)
-[MIT License](https://opensource.org/license/MIT)
+## [rand 0.10.5](https://github.com/rust-random/rand)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
@@ -1905,7 +1899,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [i18n-config 0.4.8](https://github.com/kellpossible/cargo-i18n/tree/master/i18n-config), [i18n-embed-fl 0.10.1](https://github.com/kellpossible/cargo-i18n/tree/master/i18n-embed-fl), [i18n-embed-impl 0.8.4](https://github.com/kellpossible/cargo-i18n/tree/master/i18n-embed), [i18n-embed 0.16.0](https://github.com/kellpossible/cargo-i18n/tree/master/i18n-embed)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Copyright 2020 Luke Frisken
 
@@ -1918,7 +1912,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ```
 
 ## [proc-macro-error-attr3 3.1.1](https://github.com/gamma0987/proc-macro-error3)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 MIT License
 
@@ -1944,7 +1938,7 @@ SOFTWARE.
 ```
 
 ## [proc-macro-error3 3.1.1](https://github.com/gamma0987/proc-macro-error3)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 MIT License
 
@@ -1971,7 +1965,7 @@ SOFTWARE.
 ```
 
 ## [secrecy 0.10.3](https://github.com/iqlusioninc/crates/tree/main/secrecy)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 MIT License
 
@@ -1996,8 +1990,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## [age-core 0.13.0](https://github.com/str4d/rage), [age 0.13.0](https://github.com/str4d/rage), [cookie-factory 0.3.3](https://github.com/rust-bakery/cookie-factory), [fluent-langneg 0.13.1](https://github.com/projectfluent/fluent-langneg-rs), [intl_pluralrules 7.0.2](https://github.com/zbraniecki/pluralrules), [io_tee 0.1.1](https://github.com/TheOnlyMrCat/io_tee), [r-efi 6.0.0](https://github.com/r-efi/r-efi), [type-map 0.5.1](https://github.com/kardeiz/type-map), [windows-link 0.2.1](https://github.com/microsoft/windows-rs), [windows-sys 0.61.2](https://github.com/microsoft/windows-rs)
-[MIT License](https://opensource.org/license/MIT)
+## [age-core 0.13.0](https://github.com/str4d/rage), [age 0.13.0](https://github.com/str4d/rage), [cookie-factory 0.3.3](https://github.com/rust-bakery/cookie-factory), [fluent-langneg 0.13.1](https://github.com/projectfluent/fluent-langneg-rs), [intl_pluralrules 7.0.2](https://github.com/zbraniecki/pluralrules), [io_tee 0.1.1](https://github.com/TheOnlyMrCat/io_tee), [r-efi 7.2.0](https://github.com/r-efi/r-efi), [type-map 0.5.1](https://github.com/kardeiz/type-map), [windows-link 0.2.1](https://github.com/microsoft/windows-rs), [windows-sys 0.61.2](https://github.com/microsoft/windows-rs)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 MIT License
 
@@ -2019,8 +2013,36 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTI
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## [rustc-hash 2.1.3](https://github.com/rust-lang/rustc-hash), [basic-toml 0.1.10](https://github.com/dtolnay/basic-toml), [curve25519-dalek-derive 0.1.1](https://github.com/dalek-cryptography/curve25519-dalek), [displaydoc 0.2.7](https://github.com/yaahc/displaydoc), [find-crate 0.6.3](https://github.com/taiki-e/find-crate), [group 0.14.0](https://github.com/zkcrypto/group), [pin-project-internal 1.2.0](https://github.com/taiki-e/pin-project), [pin-project-lite 0.2.19](https://github.com/taiki-e/pin-project-lite), [pin-project 1.2.0](https://github.com/taiki-e/pin-project), [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2), [quote 1.0.47](https://github.com/dtolnay/quote), [rustversion 1.0.23](https://github.com/dtolnay/rustversion), [semver 1.0.28](https://github.com/dtolnay/semver), [serde 1.0.229](https://github.com/serde-rs/serde), [serde_core 1.0.229](https://github.com/serde-rs/serde), [serde_derive 1.0.229](https://github.com/serde-rs/serde), [syn 2.0.119](https://github.com/dtolnay/syn), [syn 3.0.10](https://github.com/dtolnay/syn), [thiserror-impl 1.0.69](https://github.com/dtolnay/thiserror), [thiserror-impl 2.0.21](https://github.com/dtolnay/thiserror), [thiserror 1.0.69](https://github.com/dtolnay/thiserror), [thiserror 2.0.21](https://github.com/dtolnay/thiserror), [unic-langid-impl 0.9.6](https://github.com/zbraniecki/unic-locale), [unic-langid 0.9.6](https://github.com/zbraniecki/unic-locale), [unicode-ident 1.0.27](https://github.com/dtolnay/unicode-ident)
-[MIT License](https://opensource.org/license/MIT)
+## [rustc-hash 2.1.5](https://github.com/rust-lang/rustc-hash)
+[MIT License](https://choosealicense.com/licenses/mit/)
+```
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
+
+## [basic-toml 0.1.10](https://github.com/dtolnay/basic-toml), [curve25519-dalek-derive 0.1.1](https://github.com/dalek-cryptography/curve25519-dalek), [displaydoc 0.2.7](https://github.com/yaahc/displaydoc), [find-crate 0.6.3](https://github.com/taiki-e/find-crate), [group 0.14.0](https://github.com/zkcrypto/group), [pin-project-internal 1.2.0](https://github.com/taiki-e/pin-project), [pin-project-lite 0.2.19](https://github.com/taiki-e/pin-project-lite), [pin-project 1.2.0](https://github.com/taiki-e/pin-project), [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2), [quote 1.0.47](https://github.com/dtolnay/quote), [rustversion 1.0.23](https://github.com/dtolnay/rustversion), [semver 1.0.28](https://github.com/dtolnay/semver), [serde 1.0.230](https://github.com/serde-rs/serde), [serde_core 1.0.230](https://github.com/serde-rs/serde), [serde_derive 1.0.230](https://github.com/serde-rs/serde), [syn 2.0.119](https://github.com/dtolnay/syn), [syn 3.0.10](https://github.com/dtolnay/syn), [thiserror-impl 1.0.69](https://github.com/dtolnay/thiserror), [thiserror-impl 2.0.21](https://github.com/dtolnay/thiserror), [thiserror 1.0.69](https://github.com/dtolnay/thiserror), [thiserror 2.0.21](https://github.com/dtolnay/thiserror), [unic-langid-impl 0.9.6](https://github.com/zbraniecki/unic-locale), [unic-langid 0.9.6](https://github.com/zbraniecki/unic-locale), [unicode-ident 1.0.27](https://github.com/dtolnay/unicode-ident)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
@@ -2048,7 +2070,7 @@ DEALINGS IN THE SOFTWARE.
 ```
 
 ## [typenum 1.20.1](https://github.com/paholg/typenum)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2073,8 +2095,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## [memchr 2.8.3](https://github.com/BurntSushi/memchr), [walkdir 2.5.1](https://github.com/BurntSushi/walkdir)
-[MIT License](https://opensource.org/license/MIT)
+## [memchr 2.8.4](https://github.com/BurntSushi/memchr), [walkdir 2.5.1](https://github.com/BurntSushi/walkdir)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2100,7 +2122,7 @@ THE SOFTWARE.
 ```
 
 ## [strsim 0.11.1](https://github.com/rapidfuzz/strsim-rs)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2128,7 +2150,7 @@ SOFTWARE.
 ```
 
 ## [fiat-crypto 0.3.0](https://github.com/mit-plv/fiat-crypto)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2154,7 +2176,7 @@ SOFTWARE.
 ```
 
 ## [same-file 1.0.6](https://github.com/BurntSushi/same-file), [winapi-util 0.1.11](https://github.com/BurntSushi/winapi-util)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2180,7 +2202,7 @@ THE SOFTWARE.
 ```
 
 ## [ff 0.14.0](https://github.com/zkcrypto/ff)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2206,7 +2228,7 @@ THE SOFTWARE.
 ```
 
 ## [rust-embed-impl 8.14.0](https://pyrossh.dev/repos/rust-embed), [rust-embed-utils 8.14.0](https://pyrossh.dev/repos/rust-embed), [rust-embed 8.14.0](https://pyrossh.dev/repos/rust-embed)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2231,8 +2253,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## [hpke 0.15.2](https://github.com/rozbb/rust-hpke)
-[MIT License](https://opensource.org/license/MIT)
+## [hpke 0.15.3](https://github.com/rozbb/rust-hpke)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2255,7 +2277,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
 ## [base64 0.23.1](https://github.com/marshallpierce/rust-base64)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
@@ -2281,7 +2303,7 @@ THE SOFTWARE.
 ```
 
 ## [mime_guess 2.0.5](https://github.com/abonander/mime_guess)
-[MIT License](https://opensource.org/license/MIT)
+[MIT License](https://choosealicense.com/licenses/mit/)
 ```
 The MIT License (MIT)
 
