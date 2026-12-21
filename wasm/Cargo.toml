@@ -1,6 +1,6 @@
 [package]
 name = "agecord"
-version = "0.5.0"
+version = "0.5.1"
 authors = ["Sensei <https://github.com/SenseiDeElite>"]
 description = "WebAssembly Agecord protocol"
 license = "MIT"
@@ -12,7 +12,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 wasm-bindgen       = "0.2.130"
-getrandom          = { version = "0.4.3", features = ["wasm_js"] }
+getrandom          = { version = "0.4.4", features = ["wasm_js"] }
 zeroize            = "1.9.2"
 
 # Algorithm crates are optional: each is compiled in only when the feature group that
@@ -20,7 +20,7 @@ zeroize            = "1.9.2"
 
 # `message`: the Rust age implementation (post-quantum recipients), plus ML-DSA-87 and SHAKE256.
 age                = { version = "0.13.0", default-features = false, optional = true }
-ml-dsa             = { version = "0.1.2", default-features = false, features = ["alloc", "getrandom", "rand_core", "zeroize"], optional = true }
+ml-dsa             = { version = "0.1.3", default-features = false, features = ["alloc", "getrandom", "rand_core", "zeroize"], optional = true }
 shake              = { version = "0.1.0", features = ["zeroize"], optional = true }
 
 # `vault`: Argon2id and XChaCha20-Poly1305.
