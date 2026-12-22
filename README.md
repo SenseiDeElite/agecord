@@ -22,7 +22,7 @@
 
 - 🔒 **End-to-end encryption –** Messages are encrypted on the sender’s device and decrypted only on recipients’ devices.
 - ✍️ **Digital signatures –** Messages are signed using public-key cryptography, providing authenticity and non-repudiation.
-- 🔐 **Passphrase protection –** Encryption keys are unlocked with your passphrase for each session.
+- 🔐 **Password protection –** Encryption keys are unlocked with your password for each session.
 - ⚛️ **Post-quantum cryptography –** Uses ML-KEM-768×X25519 hybrid key encapsulation for quantum-resistant key exchange.
 - 🦀 **Memory-safe algorithms –** Rust-based implementations of ML-DSA-87, Argon2id, XChaCha20-Poly1305, and SHAKE256 compiled to WebAssembly through the [`agecord`](https://github.com/SenseiDeElite/agecord/tree/main/wasm) crate.
 
@@ -44,7 +44,7 @@ Each contact's public key is displayed as a SHAKE256 (64-byte output) fingerprin
 
 **🚧 Limitations**
 
-> ❌ **No perfect forward secrecy.** If your private key is ever compromised, past messages encrypted to it could be read. Keep your passphrase strong and your private key safe.
+> ❌ **No perfect forward secrecy.** If your private key is ever compromised, past messages encrypted to it could be read. Keep your password strong and your private key safe.
 
 > 🔏 **No age compatibility.** Agecord uses a custom message format to provide additional security properties within a instant messaging platform, making its encrypted files incompatible with standard age tooling.
 
