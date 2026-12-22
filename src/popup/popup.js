@@ -77,7 +77,7 @@ const store = {
 // Contacts are encrypted at rest using a locally derived Argon2id key.
 // Writes reuse the background-held key, avoiding re-prompts.
 
-// _contacts is the unlocked in-memory source of truth. The key (never the passphrase)
+// _contacts is the unlocked in-memory source of truth. The key (never the password)
 // is cached in storage.session (agecord_contacts_key) so popup/background saves can resume.
 
 // Serialize saveContacts() to preserve encryption/write order and prevent stale overwrites.
@@ -138,7 +138,7 @@ async function loadContacts() {
     return {};
   }
 
-  // Decrypts locally with the session-held contacts key; no passphrase needed.
+  // Decrypts locally with the session-held contacts key; no password needed.
   const keyB64 = await getSessionContactsKey();
   if (keyB64) {
     try {
@@ -208,7 +208,7 @@ async function selfRecipientFor(identity) {
 // opts.contactsKeyB64 supplies an already-derived key and skips Argon2id.
 async function bgUnlock(
   identity,
-  passphrase,
+  password,
   { refreshContacts = false, contactsKeyB64: givenKey = null } = {},
 ) {
   const agecordRecipient = await selfRecipientFor(identity);
@@ -216,12 +216,12 @@ async function bgUnlock(
   _globalOn = globalOn;
   let contactsKeyB64 = givenKey;
   if (refreshContacts) _contactsFreshFromUnlock = false;
-  if (givenKey || passphrase) {
+  if (givenKey || password) {
     try {
       if (!contactsKeyB64) {
         const { contactsSaltB64 } = await store.get(["contactsSaltB64"]);
         ({ keyB64: contactsKeyB64 } = await deriveContactsKey(
-          passphrase,
+          password,
           contactsSaltB64 ?? null,
         ));
       }
@@ -627,18 +627,18 @@ function setStatus(id, text) {
 }
 
 // Field ids per form, used to wipe stale errors.
-const LOCK_FIELDS = ["passphrase-input"];
-const SETUP_FIELDS = ["setup-passphrase", "setup-passphrase2"];
+const LOCK_FIELDS = ["password-input"];
+const SETUP_FIELDS = ["setup-password", "setup-password2"];
 const IMPORT_KEY_FIELDS = [
   "import-blob",
-  "import-export-passphrase",
-  "import-passphrase",
-  "import-passphrase2",
+  "import-export-password",
+  "import-password",
+  "import-password2",
 ];
 const EXPORT_FIELDS = [
-  "export-passphrase-input",
-  "export-new-passphrase",
-  "export-new-passphrase2",
+  "export-password-input",
+  "export-new-password",
+  "export-new-password2",
 ];
 const CHANGE_PASS_FIELDS = [
   "change-pass-current",
@@ -721,7 +721,7 @@ async function clearSession() {
 }
 
 // The contacts key is written by the background (UNLOCK) next to the identity;
-// the popup is a trusted context and may read it. No passphrase is cached.
+// the popup is a trusted context and may read it. No password is cached.
 async function getSessionContactsKey() {
   try {
     const r = await browser.storage.session.get("agecord_contacts_key");
@@ -806,8 +806,8 @@ function textAndZero(buffer) {
 // Argon2id over transferred buffers. Returns the raw 32-byte key as an
 // ArrayBuffer the caller must transfer onward or zero. saltBytes is copied
 // (the copy is transferred), so callers keep theirs.
-async function argon2Key(passphrase, saltBytes) {
-  const passwordBytes = new TextEncoder().encode(passphrase);
+async function argon2Key(password, saltBytes) {
+  const passwordBytes = new TextEncoder().encode(password);
   const salt = saltBytes.slice();
   const { keyBytes } = await runCryptoWorker(
     {
@@ -824,8 +824,8 @@ async function argon2Key(passphrase, saltBytes) {
 const CONTACTS_SALT_LEN = 16;
 
 // Derives a key and returns it as base64; the raw key bytes are zeroed.
-async function deriveKeyB64(passphrase, saltBytes) {
-  return b64AndZero(await argon2Key(passphrase, saltBytes));
+async function deriveKeyB64(password, saltBytes) {
+  return b64AndZero(await argon2Key(password, saltBytes));
 }
 
 function isValidSaltB64(saltB64) {
@@ -840,7 +840,7 @@ function isValidSaltB64(saltB64) {
 // Returns { keyB64, saltB64 }. A fresh salt is generated only when there is
 // no contactsEnc; if ciphertext exists and the salt is missing or malformed
 // the call throws CONTACTS_SALT_INVALID and writes nothing.
-async function deriveContactsKey(passphrase, saltB64Opt) {
+async function deriveContactsKey(password, saltB64Opt) {
   let saltB64 = saltB64Opt;
   let saltBytes;
   if (isValidSaltB64(saltB64)) {
@@ -852,7 +852,7 @@ async function deriveContactsKey(passphrase, saltB64Opt) {
     saltB64 = toB64(saltBytes);
     await store.set({ contactsSaltB64: saltB64 });
   }
-  const keyB64 = await deriveKeyB64(passphrase, saltBytes);
+  const keyB64 = await deriveKeyB64(password, saltBytes);
   return { keyB64, saltB64 };
 }
 
@@ -874,11 +874,11 @@ async function encryptContactsWithKeyB64(json, keyB64) {
 
 // Returns a base64-encoded v0x01 envelope (Argon2id + XChaCha20-Poly1305).
 // Worker IPC uses transferred bytes; base64 is applied only on return.
-async function encryptIdentityBlob(identityBlob, passphrase) {
+async function encryptIdentityBlob(identityBlob, password) {
   // Derive a fresh 32-byte key using a new random salt.
   const saltBytes = crypto.getRandomValues(new Uint8Array(16));
 
-  const keyBytes = await argon2Key(passphrase, saltBytes);
+  const keyBytes = await argon2Key(password, saltBytes);
 
   const plaintextBytes = new TextEncoder().encode(identityBlob);
 
@@ -896,7 +896,7 @@ async function encryptIdentityBlob(identityBlob, passphrase) {
 }
 
 // Decrypts a base64-encoded version-0x01 envelope; returns the raw identity string.
-async function decryptIdentityBlob(envelopeB64, passphrase) {
+async function decryptIdentityBlob(envelopeB64, password) {
   const envBytes = fromB64(envelopeB64);
 
   // 1 (version) + 16 (Argon2id salt) + 1 (min ciphertext)
@@ -908,7 +908,7 @@ async function decryptIdentityBlob(envelopeB64, passphrase) {
     throw new Error("UNKNOWN_VERSION");
   }
 
-  const keyBytes = await argon2Key(passphrase, envBytes.subarray(1, 17));
+  const keyBytes = await argon2Key(password, envBytes.subarray(1, 17));
 
   const { plaintextBytes } = await runCryptoWorker(
     { op: "XCHACHA_DECRYPT", keyBytes, envelopeBytes: envBytes.buffer },
@@ -977,7 +977,7 @@ async function boot() {
   } else {
     // Handles popup dismissal during unlock.
     // Clears stale partial session data from racing doUnlock().
-    // Restores clean lock state; user re-enters passphrase.
+    // Restores clean lock state; user re-enters password.
     try {
       const s = await browser.storage.session.get("pending_unlock");
       if (s.pending_unlock) await clearSession();
@@ -1085,7 +1085,7 @@ document.getElementById("form-lock").addEventListener("submit", (e) => {
 
 // resetToSetupScreen: shared teardown for reset-keypair and clear-all-data.
 
-// Clear passphrase fields unconditionally, including hidden fields.
+// Clear password fields unconditionally, including hidden fields.
 async function resetToSetupScreen() {
   await store.remove([
     "ageRecipient",
@@ -1105,13 +1105,13 @@ async function resetToSetupScreen() {
   _sessionIdentity = null;
   await bgSend({ type: "RELOCK" });
   document.getElementById("btn-goto-setup").hidden = true;
-  document.getElementById("passphrase-input").value = "";
+  document.getElementById("password-input").value = "";
   // Stops any running lockout countdown and clears its text, the lock-screen
   // error and the countdown (the lockout record was just removed above).
   setLockdownUI(0);
   clearFieldErrors(LOCK_FIELDS);
-  document.getElementById("setup-passphrase").value = "";
-  document.getElementById("setup-passphrase2").value = "";
+  document.getElementById("setup-password").value = "";
+  document.getElementById("setup-password2").value = "";
   clearErr(document.getElementById("setup-error"));
   clearFieldErrors(SETUP_FIELDS);
   updateStrength();
@@ -1127,7 +1127,7 @@ wireConfirmModal({
   onConfirm: () => resetToSetupScreen(),
 });
 
-// ─── Passphrase lockdown ──────────────────────────────────────────────────────
+// ─── Password lockdown ──────────────────────────────────────────────────────
 
 // 3 consecutive failures → 10-minute lock.
 // Lockout duration is fixed; counter resets after expiry.
@@ -1174,7 +1174,7 @@ function setLockdownUI(lockedUntilMs) {
   const btn = document.getElementById("btn-unlock");
   const errEl = document.getElementById("unlock-error");
   const countdown = document.getElementById("unlock-countdown");
-  const inp = document.getElementById("passphrase-input");
+  const inp = document.getElementById("password-input");
 
   if (_lockCountdownInterval) {
     clearInterval(_lockCountdownInterval);
@@ -1242,7 +1242,7 @@ async function checkLockdown({ announceAttempts = false } = {}) {
     const remaining = LOCKOUT_MAX_ATTEMPTS - unlockAttempts;
     showErr(
       document.getElementById("unlock-error"),
-      `Wrong passphrase. ${remaining} attempt${remaining !== 1 ? "s" : ""} remaining before lockout.`,
+      `Wrong password. ${remaining} attempt${remaining !== 1 ? "s" : ""} remaining before lockout.`,
     );
   }
 
@@ -1253,7 +1253,7 @@ async function checkLockdown({ announceAttempts = false } = {}) {
 // remaining-attempts warning if applicable). Call this everywhere we
 // transition to the lock screen instead of bare show('lock').
 async function showLockScreen() {
-  document.getElementById("passphrase-input").value = "";
+  document.getElementById("password-input").value = "";
   clearErr(document.getElementById("unlock-error"));
   clearErr(document.getElementById("unlock-countdown"));
   clearFieldErrors(LOCK_FIELDS);
@@ -1263,7 +1263,7 @@ async function showLockScreen() {
     btn.disabled = false;
     btn.textContent = "Unlock";
   }
-  document.getElementById("passphrase-input").disabled = _isLockedOut;
+  document.getElementById("password-input").disabled = _isLockedOut;
   show("lock");
   await checkLockdown({ announceAttempts: true });
 }
@@ -1285,10 +1285,10 @@ async function recordFailedAttempt() {
     } else {
       await store.set({ unlockAttempts: newCount, unlockLockedUntil: 0 });
       const remaining = LOCKOUT_MAX_ATTEMPTS - newCount;
-      // A rejected entry: mark the passphrase field, fill its slot, focus it.
+      // A rejected entry: mark the password field, fill its slot, focus it.
       showFieldError({
-        fieldId: "passphrase-input",
-        message: `Wrong passphrase. ${remaining} attempt${remaining !== 1 ? "s" : ""} remaining before lockout.`,
+        fieldId: "password-input",
+        message: `Wrong password. ${remaining} attempt${remaining !== 1 ? "s" : ""} remaining before lockout.`,
       });
     }
   };
@@ -1320,8 +1320,8 @@ async function doUnlock() {
   }
   if (_isLockedOut) return;
 
-  const passphrase = document.getElementById("passphrase-input").value;
-  if (!passphrase) {
+  const password = document.getElementById("password-input").value;
+  if (!password) {
     btn.disabled = false;
     btn.textContent = "Unlock";
     return;
@@ -1332,7 +1332,7 @@ async function doUnlock() {
   clearFieldErrors(LOCK_FIELDS);
 
   // _decryptFailed: set to true if we should count the attempt as a wrong
-  // passphrase. ANY decryption failure means wrong passphrase or corrupt blob.
+  // password. ANY decryption failure means wrong password or corrupt blob.
   let _decryptFailed = false;
 
   try {
@@ -1347,13 +1347,13 @@ async function doUnlock() {
 
     // Detect old format (not our 0x01 envelope).
     if (!stored.identity_blob && stored.ageEncryptedIdentity) {
-      // Old format blob — surface migration error without counting as wrong passphrase.
+      // Old format blob — surface migration error without counting as wrong password.
       throw new Error("OUTDATED_FORMAT");
     }
 
     let identity;
     try {
-      identity = await decryptIdentityBlob(blobB64, passphrase);
+      identity = await decryptIdentityBlob(blobB64, password);
     } catch (workerErr) {
       if (
         workerErr.message === "OUTDATED_FORMAT" ||
@@ -1361,7 +1361,7 @@ async function doUnlock() {
         workerErr.message === "CORRUPT_BLOB"
       )
         throw workerErr;
-      // Any other decryption failure → wrong passphrase.
+      // Any other decryption failure → wrong password.
       _decryptFailed = true;
       throw workerErr;
     }
@@ -1389,9 +1389,9 @@ async function doUnlock() {
     await store.set({ format_version: 2 });
     // The background's UNLOCK handler writes identity and contacts key in one
     // call, so the session is never left with only one of them.
-    await bgUnlock(identity, passphrase, { refreshContacts: true });
+    await bgUnlock(identity, password, { refreshContacts: true });
     await setPendingUnlock(false);
-    document.getElementById("passphrase-input").value = "";
+    document.getElementById("password-input").value = "";
     showMain();
   } catch (e) {
     if (e.message === "CORRUPT_BLOB") {
@@ -1411,8 +1411,8 @@ async function doUnlock() {
         "The stored key has an unknown version or is damaged; restore a backup.",
       );
     } else if (_decryptFailed) {
-      // Wrong passphrase — record against lockdown counter and clear the field.
-      document.getElementById("passphrase-input").value = "";
+      // Wrong password — record against lockdown counter and clear the field.
+      document.getElementById("password-input").value = "";
       await recordFailedAttempt();
     } else {
       showErr(errEl, "Unlock failed: " + e.message);
@@ -1428,13 +1428,13 @@ async function doUnlock() {
 
 // ─── Setup / keygen ──────────────────────────────────────────────────────────
 
-const setupPassEl = document.getElementById("setup-passphrase");
-// Cap for NEW passphrases (setup, import, export, change), enforced by validatePassphrase().
+const setupPassEl = document.getElementById("setup-password");
+// Cap for NEW passwords (setup, import, export, change), enforced by validatePassword().
 // No maxlength: over-limit input is rejected rather than truncated.
-// Not applied to EXISTING passphrases, so older identities/blobs with longer passphrases remain usable.
-const PASSPHRASE_MAX = 128;
-// Minimum for NEW passphrases only; existing passphrases are never checked against it.
-const PASSPHRASE_MIN = 16;
+// Not applied to EXISTING passwords, so older identities/blobs with longer passwords remain usable.
+const PASSWORD_MAX = 128;
+// Minimum for NEW passwords only; existing passwords are never checked against it.
+const PASSWORD_MIN = 16;
 const strengthBar = document.getElementById("strength-bar");
 const strengthLbl = document.getElementById("strength-label");
 // The visible label updates on every keystroke but is aria-hidden; screen
@@ -1446,7 +1446,7 @@ let _strengthTimer = null;
 function updateStrength() {
   const p = setupPassEl.value;
   let score = 0;
-  if (p.length >= PASSPHRASE_MIN) score++;
+  if (p.length >= PASSWORD_MIN) score++;
   if (p.length >= 30) score++;
   if (/[A-Z]/.test(p)) score++;
   if (/[a-z]/.test(p)) score++;
@@ -1461,7 +1461,7 @@ function updateStrength() {
   clearTimeout(_strengthTimer);
   _strengthTimer = setTimeout(() => {
     strengthStatus.textContent = strengthLbl.textContent
-      ? `Passphrase strength: ${strengthLbl.textContent}`
+      ? `Password strength: ${strengthLbl.textContent}`
       : "";
   }, 500);
 }
@@ -1475,22 +1475,22 @@ function isPrintableAscii(s) {
 }
 
 // Returns { fieldId, message } or null. The caller names the field because the
-// same rule applies to the setup, import, export and change-passphrase forms.
-function validatePassphrase(p, fieldId) {
-  if (p.length > PASSPHRASE_MAX)
+// same rule applies to the setup, import, export and change-password forms.
+function validatePassword(p, fieldId) {
+  if (p.length > PASSWORD_MAX)
     return {
       fieldId,
-      message: `Passphrase must be at most ${PASSPHRASE_MAX} characters.`,
+      message: `Password must be at most ${PASSWORD_MAX} characters.`,
     };
   const errs = [];
-  if (p.length < PASSPHRASE_MIN)
-    errs.push(`at least ${PASSPHRASE_MIN} characters`);
+  if (p.length < PASSWORD_MIN)
+    errs.push(`at least ${PASSWORD_MIN} characters`);
   if (!/[A-Z]/.test(p)) errs.push("an uppercase letter (A–Z)");
   if (!/[a-z]/.test(p)) errs.push("a lowercase letter (a–z)");
   if (!/[0-9]/.test(p)) errs.push("a number (0–9)");
   if (!/[!@#$%^&*]/.test(p)) errs.push("a special character (!@#$%^&*)");
   return errs.length
-    ? { fieldId, message: "Passphrase must include: " + errs.join(", ") + "." }
+    ? { fieldId, message: "Password must include: " + errs.join(", ") + "." }
     : null;
 }
 
@@ -1508,24 +1508,24 @@ document.getElementById("form-setup").addEventListener("submit", async (e) => {
   e.preventDefault();
   await cryptoReady;
   const pass = setupPassEl.value;
-  const pass2 = document.getElementById("setup-passphrase2").value;
+  const pass2 = document.getElementById("setup-password2").value;
   const errEl = document.getElementById("setup-error");
   clearErr(errEl);
   clearFieldErrors(SETUP_FIELDS);
 
-  const passErr = validatePassphrase(pass, "setup-passphrase");
+  const passErr = validatePassword(pass, "setup-password");
   if (passErr) {
     showFieldError(passErr);
     return;
   }
   if (pass !== pass2) {
     setupPassEl.value = "";
-    document.getElementById("setup-passphrase2").value = "";
+    document.getElementById("setup-password2").value = "";
     updateStrength();
     // Only the confirmation field is wrong.
     showFieldError({
-      fieldId: "setup-passphrase2",
-      message: "Passphrases do not match.",
+      fieldId: "setup-password2",
+      message: "Passwords do not match.",
     });
     return;
   }
@@ -1571,11 +1571,11 @@ document.getElementById("form-setup").addEventListener("submit", async (e) => {
     await saveContacts({});
     await bgSend({ type: "RELOAD_DISCORD_TABS" });
 
-    // The passphrase has now been consumed (used to encrypt the identity
+    // The password has now been consumed (used to encrypt the identity
     // blob) — clear it from the DOM immediately rather than leaving it
     // sitting in these fields for the rest of the session.
     setupPassEl.value = "";
-    document.getElementById("setup-passphrase2").value = "";
+    document.getElementById("setup-password2").value = "";
     updateStrength();
 
     await showMain();
@@ -1631,9 +1631,9 @@ function makeDraftManager(sessionKey, fieldIds) {
 
 const IMPORT_DRAFT_FIELDS = [
   "import-blob",
-  "import-export-passphrase",
-  "import-passphrase",
-  "import-passphrase2",
+  "import-export-password",
+  "import-password",
+  "import-password2",
 ];
 const {
   save: saveImportDraft,
@@ -1648,7 +1648,7 @@ document
   .getElementById("btn-show-import")
   .addEventListener("click", () => show("import"));
 document.getElementById("btn-back-import").addEventListener("click", () => {
-  // Explicit cancel — the passphrases typed so far no longer serve any
+  // Explicit cancel — the passwords typed so far no longer serve any
   // purpose, so wipe both the visible fields and the autosaved draft
   // rather than letting them linger in session storage for the full TTL.
   IMPORT_DRAFT_FIELDS.forEach((id) => {
@@ -1662,9 +1662,9 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
   e.preventDefault();
   await cryptoReady;
   const encryptedBlob = document.getElementById("import-blob").value.trim();
-  const exportPass = document.getElementById("import-export-passphrase").value;
-  const newPass = document.getElementById("import-passphrase").value;
-  const newPass2 = document.getElementById("import-passphrase2").value;
+  const exportPass = document.getElementById("import-export-password").value;
+  const newPass = document.getElementById("import-password").value;
+  const newPass2 = document.getElementById("import-password2").value;
   const errEl = document.getElementById("import-error");
   clearErr(errEl);
   clearFieldErrors(IMPORT_KEY_FIELDS);
@@ -1678,25 +1678,25 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
   }
   if (!exportPass) {
     showFieldError({
-      fieldId: "import-export-passphrase",
-      message: "Enter the export passphrase used when the blob was created.",
+      fieldId: "import-export-password",
+      message: "Enter the export password used when the blob was created.",
     });
     return;
   }
 
-  const passErr = validatePassphrase(newPass, "import-passphrase");
+  const passErr = validatePassword(newPass, "import-password");
   if (passErr) {
     showFieldError(passErr);
     return;
   }
   if (newPass !== newPass2) {
-    document.getElementById("import-passphrase").value = "";
-    document.getElementById("import-passphrase2").value = "";
+    document.getElementById("import-password").value = "";
+    document.getElementById("import-password2").value = "";
     saveImportDraft();
     // Only the confirmation field is wrong.
     showFieldError({
-      fieldId: "import-passphrase2",
-      message: "Passphrases do not match.",
+      fieldId: "import-password2",
+      message: "Passwords do not match.",
     });
     return;
   }
@@ -1706,7 +1706,7 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
   document.getElementById("import-spinner").hidden = false;
   setStatus("import-status", "Importing... do not close this window.");
 
-  // Set when the failure is specifically a wrong export passphrase, so the
+  // Set when the failure is specifically a wrong export password, so the
   // outer catch can clear just that one field rather than all of them.
   let _wrongExportPass = false;
 
@@ -1736,8 +1736,8 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
       }
       _wrongExportPass = true;
       throw fieldError(
-        "import-export-passphrase",
-        "Wrong export passphrase, or the blob is not a valid encrypted key export.",
+        "import-export-password",
+        "Wrong export password, or the blob is not a valid encrypted key export.",
       );
     }
 
@@ -1782,9 +1782,9 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
     _globalOn = true;
 
     document.getElementById("import-blob").value = "";
-    document.getElementById("import-export-passphrase").value = "";
-    document.getElementById("import-passphrase").value = "";
-    document.getElementById("import-passphrase2").value = "";
+    document.getElementById("import-export-password").value = "";
+    document.getElementById("import-password").value = "";
+    document.getElementById("import-password2").value = "";
     clearImportDraft();
 
     await bgUnlock(identityBlob, newPass);
@@ -1793,7 +1793,7 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
     await showMain();
   } catch (e) {
     if (_wrongExportPass) {
-      document.getElementById("import-export-passphrase").value = "";
+      document.getElementById("import-export-password").value = "";
       saveImportDraft();
     }
     if (e.fieldId) showFieldError({ fieldId: e.fieldId, message: e.message });
@@ -1811,7 +1811,7 @@ async function showMain() {
   _globalOn = await readGlobalOn();
 
   // Show the screen immediately — never let an async failure below block the
-  // transition.  The passphrase field was already cleared by doUnlock; leaving
+  // transition.  The password field was already cleared by doUnlock; leaving
   // the lock screen visible after a successful crypto operation is a bug.
   document.getElementById("global-toggle").checked = _globalOn;
   document.getElementById("contacts-search").value = "";
@@ -3511,11 +3511,11 @@ document.getElementById("btn-copy-key").addEventListener("click", async () => {
 
 // ─── Export private key ───────────────────────────────────────────────────────
 
-// Preserve export passphrases across accidental popup dismissal via a TTL draft.
+// Preserve export passwords across accidental popup dismissal via a TTL draft.
 const EXPORT_DRAFT_FIELDS = [
-  "export-passphrase-input",
-  "export-new-passphrase",
-  "export-new-passphrase2",
+  "export-password-input",
+  "export-new-password",
+  "export-new-password2",
 ];
 const {
   save: saveExportDraft,
@@ -3527,10 +3527,10 @@ EXPORT_DRAFT_FIELDS.forEach((id) =>
 );
 
 function wipeExportModal() {
-  document.getElementById("export-passphrase-input").value = "";
-  document.getElementById("export-new-passphrase").value = "";
-  document.getElementById("export-new-passphrase2").value = "";
-  clearErr(document.getElementById("export-passphrase-error"));
+  document.getElementById("export-password-input").value = "";
+  document.getElementById("export-new-password").value = "";
+  document.getElementById("export-new-password2").value = "";
+  clearErr(document.getElementById("export-password-error"));
   clearFieldErrors(EXPORT_FIELDS);
   document.getElementById("export-spinner").hidden = true;
   setStatus("export-status", "");
@@ -3552,17 +3552,17 @@ document
   });
 
 document.getElementById("btn-export-cancel").addEventListener("click", () => {
-  // Explicit cancel — the typed passphrases no longer serve any purpose.
+  // Explicit cancel — the typed passwords no longer serve any purpose.
   resetExportModal();
   clearExportDraft();
 });
 
 document.getElementById("form-export").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const unlockPass = document.getElementById("export-passphrase-input").value;
-  const exportPass = document.getElementById("export-new-passphrase").value;
-  const exportPass2 = document.getElementById("export-new-passphrase2").value;
-  const errEl = document.getElementById("export-passphrase-error");
+  const unlockPass = document.getElementById("export-password-input").value;
+  const exportPass = document.getElementById("export-new-password").value;
+  const exportPass2 = document.getElementById("export-new-password2").value;
+  const errEl = document.getElementById("export-password-error");
   const btn = document.getElementById("btn-export-confirm");
   const spinner = document.getElementById("export-spinner");
 
@@ -3570,27 +3570,27 @@ document.getElementById("form-export").addEventListener("submit", async (e) => {
   clearFieldErrors(EXPORT_FIELDS);
   if (!unlockPass) {
     showFieldError({
-      fieldId: "export-passphrase-input",
-      message: "Enter your unlock passphrase.",
+      fieldId: "export-password-input",
+      message: "Enter your unlock password.",
     });
     return;
   }
 
-  // The message is read as the description of the "Export passphrase" field,
-  // so it no longer needs an "Export passphrase:" prefix.
-  const exportPassErr = validatePassphrase(exportPass, "export-new-passphrase");
+  // The message is read as the description of the "Export password" field,
+  // so it no longer needs an "Export password:" prefix.
+  const exportPassErr = validatePassword(exportPass, "export-new-password");
   if (exportPassErr) {
     showFieldError(exportPassErr);
     return;
   }
   if (exportPass !== exportPass2) {
-    document.getElementById("export-new-passphrase").value = "";
-    document.getElementById("export-new-passphrase2").value = "";
+    document.getElementById("export-new-password").value = "";
+    document.getElementById("export-new-password2").value = "";
     saveExportDraft();
     // Only the confirmation field is wrong.
     showFieldError({
-      fieldId: "export-new-passphrase2",
-      message: "Export passphrases do not match.",
+      fieldId: "export-new-password2",
+      message: "Export passwords do not match.",
     });
     return;
   }
@@ -3603,7 +3603,7 @@ document.getElementById("form-export").addEventListener("submit", async (e) => {
   try {
     const identity = await loadAndDecryptIdentity(
       unlockPass,
-      "Wrong unlock passphrase.",
+      "Wrong unlock password.",
     );
 
     btn.textContent = "Encrypting…";
@@ -3619,13 +3619,13 @@ document.getElementById("form-export").addEventListener("submit", async (e) => {
     btn.textContent = "Encrypt & show";
     spinner.hidden = true;
     setStatus("export-status", "");
-    if (e.message === "Wrong unlock passphrase.") {
+    if (e.message === "Wrong unlock password.") {
       // Confirmed wrong — only this field is invalid, leave the export
-      // passphrase pair (which the user may have gotten right) alone.
-      document.getElementById("export-passphrase-input").value = "";
+      // password pair (which the user may have gotten right) alone.
+      document.getElementById("export-password-input").value = "";
       saveExportDraft();
       showFieldError({
-        fieldId: "export-passphrase-input",
+        fieldId: "export-password-input",
         message: e.message,
       });
     } else {
@@ -3686,8 +3686,8 @@ async function regenerateKeypair() {
   _sessionIdentity = null;
   await bgSend({ type: "RELOCK" });
   await bgSend({ type: "RELOAD_DISCORD_TABS" });
-  document.getElementById("setup-passphrase").value = "";
-  document.getElementById("setup-passphrase2").value = "";
+  document.getElementById("setup-password").value = "";
+  document.getElementById("setup-password2").value = "";
   clearErr(document.getElementById("setup-error"));
   clearFieldErrors(SETUP_FIELDS);
   updateStrength();
@@ -3715,7 +3715,7 @@ wireConfirmModal({
   onConfirm: () => resetToSetupScreen(),
 });
 
-// ─── Change passphrase ────────────────────────────────────────────────────────
+// ─── Change password ────────────────────────────────────────────────────────
 
 function wipeChangePassModal() {
   document.getElementById("change-pass-current").value = "";
@@ -3727,17 +3727,17 @@ function wipeChangePassModal() {
   setStatus("change-pass-status", "");
   const btn = document.getElementById("btn-change-pass-confirm");
   btn.disabled = false;
-  btn.textContent = "Change passphrase";
+  btn.textContent = "Change password";
 }
 function resetChangePassModal() {
-  afterDialogClosed("modal-change-passphrase", wipeChangePassModal);
+  afterDialogClosed("modal-change-password", wipeChangePassModal);
 }
 
 document
-  .getElementById("btn-change-passphrase")
+  .getElementById("btn-change-password")
   .addEventListener("click", () => {
     wipeChangePassModal();
-    openDialog("modal-change-passphrase");
+    openDialog("modal-change-password");
   });
 
 document
@@ -3760,11 +3760,11 @@ document
     if (!currentPass) {
       showFieldError({
         fieldId: "change-pass-current",
-        message: "Enter your current passphrase.",
+        message: "Enter your current password.",
       });
       return;
     }
-    const newPassErr = validatePassphrase(newPass, "change-pass-new");
+    const newPassErr = validatePassword(newPass, "change-pass-new");
     if (newPassErr) {
       showFieldError(newPassErr);
       return;
@@ -3775,14 +3775,14 @@ document
       // Only the confirmation field is wrong.
       showFieldError({
         fieldId: "change-pass-new2",
-        message: "New passphrases do not match.",
+        message: "New passwords do not match.",
       });
       return;
     }
     if (newPass === currentPass) {
       showFieldError({
         fieldId: "change-pass-new",
-        message: "New passphrase must differ from current.",
+        message: "New password must differ from current.",
       });
       return;
     }
@@ -3798,12 +3798,12 @@ document
     try {
       const identity = await loadAndDecryptIdentity(
         currentPass,
-        "Wrong current passphrase.",
+        "Wrong current password.",
       );
 
       // Compute everything in memory first; then ONE write. Nothing is
       // removed beforehand, so a failure before the write leaves the old
-      // passphrase and the old data fully valid.
+      // password and the old data fully valid.
       btn.textContent = "Re-encrypting...";
       const newEnvelopeB64 = await encryptIdentityBlob(identity, newPass);
       const newSalt = crypto.getRandomValues(new Uint8Array(CONTACTS_SALT_LEN));
@@ -3854,25 +3854,25 @@ document
       resetChangePassModal();
       if (primed?.ok === false) {
         // Storage is already NEW but the background still holds the OLD contacts key: later saves would be
-        // encrypted under it. Drop the session so the next unlock re-derives everything from the new passphrase.
+        // encrypted under it. Drop the session so the next unlock re-derives everything from the new password.
         await clearSession();
         _sessionIdentity = null;
         await bgSend({ type: "RELOCK" });
         await showLockScreen();
         showToast(
-          "Passphrase changed — unlock again with the new passphrase",
+          "Password changed — unlock again with the new password",
           true,
         );
         return;
       }
-      showToast("Passphrase changed");
+      showToast("Password changed");
     } catch (e) {
       // Re-enable the controls before focusing a field below.
       btn.disabled = false;
-      btn.textContent = "Change passphrase";
+      btn.textContent = "Change password";
       spinner.hidden = true;
       setStatus("change-pass-status", "");
-      if (e.message === "Wrong current passphrase.") {
+      if (e.message === "Wrong current password.") {
         document.getElementById("change-pass-current").value = "";
         showFieldError({ fieldId: "change-pass-current", message: e.message });
       } else {
@@ -3888,14 +3888,14 @@ document
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
-async function loadAndDecryptIdentity(passphrase, wrongPassErr) {
+async function loadAndDecryptIdentity(password, wrongPassErr) {
   const stored = await store.get(["identity_blob", "ageEncryptedIdentity"]);
   const blobB64 = stored.identity_blob || stored.ageEncryptedIdentity;
   if (!blobB64) throw new Error("No keypair found.");
   if (!stored.identity_blob && stored.ageEncryptedIdentity)
     throw new Error("OUTDATED_FORMAT");
   try {
-    return await decryptIdentityBlob(blobB64, passphrase);
+    return await decryptIdentityBlob(blobB64, password);
   } catch (e) {
     if (
       e.message === "OUTDATED_FORMAT" ||
@@ -3990,15 +3990,15 @@ function showAbout() {
 // Backstop: clear inactive sensitive fields after SENSITIVE_FIELD_TTL.
 const SENSITIVE_FIELD_TTL = 5 * 60 * 1000; // 5 minutes
 const SENSITIVE_FIELD_IDS = [
-  "passphrase-input",
-  "setup-passphrase",
-  "setup-passphrase2",
-  "import-export-passphrase",
-  "import-passphrase",
-  "import-passphrase2",
-  "export-passphrase-input",
-  "export-new-passphrase",
-  "export-new-passphrase2",
+  "password-input",
+  "setup-password",
+  "setup-password2",
+  "import-export-password",
+  "import-password",
+  "import-password2",
+  "export-password-input",
+  "export-new-password",
+  "export-new-password2",
   "change-pass-current",
   "change-pass-new",
   "change-pass-new2",
