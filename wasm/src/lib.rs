@@ -8,7 +8,7 @@ compile_error!(
     "no feature enabled: this build would export nothing; enable `message` or `vault` (see Cargo.toml)"
 );
 
-// ─── Passphrase vault primitives: Argon2id key derivation and XChaCha20-Poly1305.
+// ─── Password vault primitives: Argon2id key derivation and XChaCha20-Poly1305.
 #[cfg(feature = "vault")]
 mod vault {
     use wasm_bindgen::prelude::*;
