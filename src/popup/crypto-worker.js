@@ -3,7 +3,7 @@
  * See the full license text: https://github.com/SenseiDeElite/agecord/blob/main/LICENSE
  */
 
-// crypto-worker.js — Dedicated Web Worker for all passphrase-derived crypto
+// crypto-worker.js — Dedicated Web Worker for all password-derived crypto
 
 "use strict";
 
@@ -23,7 +23,7 @@ const initReady = init();
 
 // Identity blobs (this worker):
 //   [0x01][16-byte Argon2id salt][nonce+ct+tag]
-//   Salt is embedded for passphrase-only recovery.
+//   Salt is embedded for password-only recovery.
 
 // Contacts ciphertext (background.js):
 //   [0x01][nonce+ct+tag]
