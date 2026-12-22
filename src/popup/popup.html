@@ -115,15 +115,15 @@
           <svg class="ic glyph g-open"><use href="#i-lock-open"/></svg>
         </span>
                 <h1>Unlock Agecord</h1>
-                <p>Enter your passphrase to unlock encryption for this session.</p>
+                <p>Enter your password to unlock encryption for this session.</p>
             </div>
 
             <form id="form-lock">
                 <div class="tiles">
                     <div class="field">
-                        <label class="field-label" for="passphrase-input">Passphrase</label>
-                        <input id="passphrase-input" class="field-input" aria-describedby="passphrase-input-error" aria-required="true" type="password" placeholder="Type current passphrase" autocomplete="current-password">
-                        <div id="passphrase-input-error" class="field-error"></div>
+                        <label class="field-label" for="password-input">Password</label>
+                        <input id="password-input" class="field-input" aria-describedby="password-input-error" aria-required="true" type="password" placeholder="Type current password" autocomplete="current-password">
+                        <div id="password-input-error" class="field-error"></div>
                     </div>
                 </div>
                 <div id="unlock-error" class="form-error" role="alert"></div>
@@ -144,20 +144,20 @@
           <svg class="ic glyph g-open"><use href="#i-lock-open"/></svg>
         </span>
                 <h1>Create your keypair</h1>
-                <p>One-time setup. Your passphrase protects your keys on this device.</p>
+                <p>One-time setup. Your password protects your keys on this device.</p>
             </div>
 
             <form id="form-setup">
                 <div class="tiles">
                     <div class="field">
-                        <label class="field-label" for="setup-passphrase">Passphrase</label>
-                        <input id="setup-passphrase" class="field-input" aria-describedby="setup-passphrase-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
-                        <div id="setup-passphrase-error" class="field-error"></div>
+                        <label class="field-label" for="setup-password">Password</label>
+                        <input id="setup-password" class="field-input" aria-describedby="setup-password-error" aria-required="true" type="password" placeholder="Type new password" autocomplete="new-password">
+                        <div id="setup-password-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="setup-passphrase2">Confirm passphrase</label>
-                        <input id="setup-passphrase2" class="field-input" aria-describedby="setup-passphrase2-error" aria-required="true" type="password" placeholder="Repeat passphrase" autocomplete="new-password">
-                        <div id="setup-passphrase2-error" class="field-error"></div>
+                        <label class="field-label" for="setup-password2">Confirm password</label>
+                        <input id="setup-password2" class="field-input" aria-describedby="setup-password2-error" aria-required="true" type="password" placeholder="Repeat password" autocomplete="new-password">
+                        <div id="setup-password2-error" class="field-error"></div>
                     </div>
                 </div>
                 <div class="strength" aria-hidden="true">
@@ -186,7 +186,7 @@
             </header>
 
             <form id="form-import">
-                <p class="note">Import an existing keypair, then choose a new passphrase to protect it on this device.</p>
+                <p class="note">Import an existing keypair, then choose a new password to protect it on this device.</p>
                 <div class="sect">Private key</div>
                 <div class="tiles">
                     <div class="field">
@@ -196,22 +196,22 @@
                     </div>
                 </div>
 
-                <div class="sect">Passphrases</div>
+                <div class="sect">Passwords</div>
                 <div class="tiles">
                     <div class="field">
-                        <label class="field-label" for="import-export-passphrase">Export passphrase</label>
-                        <input id="import-export-passphrase" class="field-input" aria-describedby="import-export-passphrase-error" aria-required="true" type="password" placeholder="Type export passphrase" autocomplete="current-password">
-                        <div id="import-export-passphrase-error" class="field-error"></div>
+                        <label class="field-label" for="import-export-password">Export password</label>
+                        <input id="import-export-password" class="field-input" aria-describedby="import-export-password-error" aria-required="true" type="password" placeholder="Type export password" autocomplete="current-password">
+                        <div id="import-export-password-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="import-passphrase">New passphrase</label>
-                        <input id="import-passphrase" class="field-input" aria-describedby="import-passphrase-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
-                        <div id="import-passphrase-error" class="field-error"></div>
+                        <label class="field-label" for="import-password">New password</label>
+                        <input id="import-password" class="field-input" aria-describedby="import-password-error" aria-required="true" type="password" placeholder="Type new password" autocomplete="new-password">
+                        <div id="import-password-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="import-passphrase2">Confirm new passphrase</label>
-                        <input id="import-passphrase2" class="field-input" aria-describedby="import-passphrase2-error" aria-required="true" type="password" placeholder="Repeat passphrase" autocomplete="new-password">
-                        <div id="import-passphrase2-error" class="field-error"></div>
+                        <label class="field-label" for="import-password2">Confirm new password</label>
+                        <input id="import-password2" class="field-input" aria-describedby="import-password2-error" aria-required="true" type="password" placeholder="Repeat password" autocomplete="new-password">
+                        <div id="import-password2-error" class="field-error"></div>
                     </div>
                 </div>
                 <div id="import-error" class="form-error" role="alert"></div>
@@ -546,9 +546,9 @@
 
             <h2 class="sect">Advanced</h2>
             <div class="tiles">
-                <button id="btn-change-passphrase" class="row" type="button">
+                <button id="btn-change-password" class="row" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-key"/></svg></span>
-          <span class="row-main"><span class="row-title">Change passphrase</span></span>
+          <span class="row-main"><span class="row-title">Change password</span></span>
         </button>
                 <button id="btn-export-key" class="row" type="button">
           <span class="ico" aria-hidden="true"><svg class="ic"><use href="#i-download"/></svg></span>
@@ -686,7 +686,7 @@
         <svg class="ic glyph g-warn"><use href="#i-alert"/></svg>
       </span>
             <h2 id="modal-reset-keypair-title">Erase everything?</h2>
-            <p>This will <strong>permanently delete your keypair and all contacts.</strong> Encrypted messages will be unreadable forever – there is no recovery without a backup. Only continue if you have forgotten your passphrase.</p>
+            <p>This will <strong>permanently delete your keypair and all contacts.</strong> Encrypted messages will be unreadable forever – there is no recovery without a backup. Only continue if you have forgotten your password.</p>
             <div class="tiles">
                 <div class="field">
                     <label class="field-label" for="reset-confirm-input">Type CONFIRM to proceed</label>
@@ -812,26 +812,26 @@
         </div>
         <div class="sheet-body">
             <form id="form-export">
-                <p class="note">The exported blob is encrypted with Argon2id + XChaCha20-Poly1305 using a separate export passphrase. Store both in a trusted password manager.</p>
-                <div class="sect">Passphrases</div>
+                <p class="note">The exported blob is encrypted with Argon2id + XChaCha20-Poly1305 using a separate export password. Store both in a trusted password manager.</p>
+                <div class="sect">Passwords</div>
                 <div class="tiles">
                     <div class="field">
-                        <label class="field-label" for="export-passphrase-input">Unlock passphrase</label>
-                        <input id="export-passphrase-input" class="field-input" aria-describedby="export-passphrase-input-error" aria-required="true" type="password" placeholder="Type unlock passphrase" autocomplete="current-password">
-                        <div id="export-passphrase-input-error" class="field-error"></div>
+                        <label class="field-label" for="export-password-input">Unlock password</label>
+                        <input id="export-password-input" class="field-input" aria-describedby="export-password-input-error" aria-required="true" type="password" placeholder="Type unlock password" autocomplete="current-password">
+                        <div id="export-password-input-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="export-new-passphrase">Export passphrase</label>
-                        <input id="export-new-passphrase" class="field-input" aria-describedby="export-new-passphrase-error" aria-required="true" type="password" placeholder="Type export passphrase" autocomplete="new-password">
-                        <div id="export-new-passphrase-error" class="field-error"></div>
+                        <label class="field-label" for="export-new-password">Export password</label>
+                        <input id="export-new-password" class="field-input" aria-describedby="export-new-password-error" aria-required="true" type="password" placeholder="Type export password" autocomplete="new-password">
+                        <div id="export-new-password-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="export-new-passphrase2">Confirm export passphrase</label>
-                        <input id="export-new-passphrase2" class="field-input" aria-describedby="export-new-passphrase2-error" aria-required="true" type="password" placeholder="Repeat export passphrase" autocomplete="new-password">
-                        <div id="export-new-passphrase2-error" class="field-error"></div>
+                        <label class="field-label" for="export-new-password2">Confirm export password</label>
+                        <input id="export-new-password2" class="field-input" aria-describedby="export-new-password2-error" aria-required="true" type="password" placeholder="Repeat export password" autocomplete="new-password">
+                        <div id="export-new-password2-error" class="field-error"></div>
                     </div>
                 </div>
-                <div id="export-passphrase-error" class="form-error" role="alert"></div>
+                <div id="export-password-error" class="form-error" role="alert"></div>
                 <div id="export-status" class="sr-only" role="status"></div>
                 <div id="export-spinner" class="spinner-wrap" hidden>
                     <div class="spinner" aria-hidden="true"></div><span>Encrypting... do not close this window.</span>
@@ -849,7 +849,7 @@
             <button id="btn-export-close-x" class="chip-btn is-accent is-bold" type="button">Done</button>
         </div>
         <div class="sheet-body">
-            <p class="note">This blob is encrypted with your export passphrase. Copy and save it alongside the export passphrase in a trusted password manager. Anyone with both can fully restore your keypair.</p>
+            <p class="note">This blob is encrypted with your export password. Copy and save it alongside the export password in a trusted password manager. Anyone with both can fully restore your keypair.</p>
             <div class="sect">Encrypted blob</div>
             <div class="tiles">
                 <div class="field">
@@ -862,31 +862,31 @@
         </div>
     </dialog>
 
-    <dialog id="modal-change-passphrase" class="sheet" aria-labelledby="modal-change-passphrase-title" data-cancel="btn-change-pass-cancel">
+    <dialog id="modal-change-password" class="sheet" aria-labelledby="modal-change-password-title" data-cancel="btn-change-pass-cancel">
         <div class="grabber" tabindex="-1" autofocus></div>
         <div class="sheet-top">
             <button id="btn-change-pass-cancel" class="chip-btn" type="button">Cancel</button>
-            <div class="sheet-title" id="modal-change-passphrase-title">Change passphrase</div>
+            <div class="sheet-title" id="modal-change-password-title">Change password</div>
             <span></span>
         </div>
         <div class="sheet-body">
             <form id="form-change-pass">
-                <p class="note">Your data will be re-encrypted with the new passphrase.</p>
-                <div class="sect">Passphrases</div>
+                <p class="note">Your data will be re-encrypted with the new password.</p>
+                <div class="sect">Passwords</div>
                 <div class="tiles">
                     <div class="field">
-                        <label class="field-label" for="change-pass-current">Current passphrase</label>
-                        <input id="change-pass-current" class="field-input" aria-describedby="change-pass-current-error" aria-required="true" type="password" placeholder="Type current passphrase" autocomplete="current-password">
+                        <label class="field-label" for="change-pass-current">Current password</label>
+                        <input id="change-pass-current" class="field-input" aria-describedby="change-pass-current-error" aria-required="true" type="password" placeholder="Type current password" autocomplete="current-password">
                         <div id="change-pass-current-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="change-pass-new">New passphrase</label>
-                        <input id="change-pass-new" class="field-input" aria-describedby="change-pass-new-error" aria-required="true" type="password" placeholder="Type new passphrase" autocomplete="new-password">
+                        <label class="field-label" for="change-pass-new">New password</label>
+                        <input id="change-pass-new" class="field-input" aria-describedby="change-pass-new-error" aria-required="true" type="password" placeholder="Type new password" autocomplete="new-password">
                         <div id="change-pass-new-error" class="field-error"></div>
                     </div>
                     <div class="field">
-                        <label class="field-label" for="change-pass-new2">Confirm new passphrase</label>
-                        <input id="change-pass-new2" class="field-input" aria-describedby="change-pass-new2-error" aria-required="true" type="password" placeholder="Repeat new passphrase" autocomplete="new-password">
+                        <label class="field-label" for="change-pass-new2">Confirm new password</label>
+                        <input id="change-pass-new2" class="field-input" aria-describedby="change-pass-new2-error" aria-required="true" type="password" placeholder="Repeat new password" autocomplete="new-password">
                         <div id="change-pass-new2-error" class="field-error"></div>
                     </div>
                 </div>
@@ -895,7 +895,7 @@
                 <div id="change-pass-spinner" class="spinner-wrap" hidden>
                     <div class="spinner" aria-hidden="true"></div><span>Re-encrypting... do not close this window.</span>
                 </div>
-                <button id="btn-change-pass-confirm" type="submit" class="btn btn-block">Change passphrase</button>
+                <button id="btn-change-pass-confirm" type="submit" class="btn btn-block">Change password</button>
             </form>
         </div>
     </dialog>
