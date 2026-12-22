@@ -274,6 +274,38 @@ function handleUnlock(msg, _sender, sendResponse) {
   return true;
 }
 
+// Passphrase change: writes the re-encrypted data, then switches to the new
+// contacts key. Runs here so that it completes even if the popup closes.
+function handleRekey(msg, _sender, sendResponse) {
+  (async () => {
+    try {
+      await ensureIdentity();
+      const myEpoch = _epoch;
+      await browser.storage.local.set(msg.data); // a rejection changes nothing
+      // Skip the key if RELOCK ran during the write.
+      if (_identity && _epoch === myEpoch) {
+        _contactsKeyBytes?.fill(0);
+        _contactsKeyBytes = fromB64(msg.contactsKeyB64);
+        try {
+          await browser.storage.session.set({
+            agecord_contacts_key: msg.contactsKeyB64,
+          });
+          if (_epoch !== myEpoch)
+            await browser.storage.session.remove(SESSION_KEYS);
+        } catch (e) {
+          // The disk write succeeded; the popup's UNLOCK retries this one.
+          console.error("[agecord] REKEY session write failed:", e?.message);
+        }
+      }
+      sendResponse({ ok: true });
+    } catch (e) {
+      console.error("[agecord] REKEY error:", e?.message);
+      sendResponse({ ok: false, error: e?.message ?? String(e) });
+    }
+  })();
+  return true;
+}
+
 function handlePing(_msg, _sender, sendResponse) {
   (async () => {
     await ensureIdentity();
@@ -431,6 +463,7 @@ function handleRequestUnlock(_msg, _sender, sendResponse) {
 const handlers = {
   __proto__: null, // no inherited keys (toString, constructor, …) as handler names
   UNLOCK: handleUnlock,
+  REKEY: handleRekey,
   PING: handlePing,
   RELOCK: handleRelock,
   RELOAD_DISCORD_TABS: handleReloadDiscordTabs,
@@ -472,6 +505,7 @@ const isDiscordTopFrame = (sender) =>
 const SENDER_POLICY = {
   __proto__: null,
   UNLOCK: isPopup,
+  REKEY: isPopup,
   RELOCK: isPopup,
   ENCRYPT_CONTACTS: isPopup,
   CONTACTS_UPDATED: isPopup,
