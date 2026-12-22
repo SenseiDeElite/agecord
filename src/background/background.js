@@ -274,7 +274,7 @@ function handleUnlock(msg, _sender, sendResponse) {
   return true;
 }
 
-// Passphrase change: writes the re-encrypted data, then switches to the new
+// Password change: writes the re-encrypted data, then switches to the new
 // contacts key. Runs here so that it completes even if the popup closes.
 function handleRekey(msg, _sender, sendResponse) {
   (async () => {
