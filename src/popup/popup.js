@@ -228,7 +228,6 @@ async function bgUnlock(
       if (refreshContacts) {
         // Local decryption keeps UNLOCK broadcasts from exposing an empty contact state.
         _contacts = await loadContactsWithKeyB64(contactsKeyB64);
-        await setSessionContacts(_contacts);
         _contactsFreshFromUnlock = true;
       }
     } catch (e) {
@@ -694,27 +693,6 @@ async function getSessionIdentity() {
     // session storage unavailable; treated as locked
   }
   return null;
-}
-
-async function setSession(identity) {
-  try {
-    await browser.storage.session.set({
-      agecord_unlocked: true,
-      agecord_identity: identity,
-    });
-  } catch {
-    // best-effort persistence; the background recovers on UNLOCK
-  }
-}
-
-// Persisted so the background can recover after a SW restart without waiting for UNLOCK.
-async function setSessionRecipient(recipient) {
-  try {
-    if (recipient)
-      await browser.storage.session.set({ agecord_recipient: recipient });
-  } catch {
-    // best-effort persistence; the background recovers on UNLOCK
-  }
 }
 
 // Persisted so the background can recover contacts after a SW restart without waiting for UNLOCK.
@@ -1359,8 +1337,8 @@ async function doUnlock() {
 
   try {
     // Signal that an unlock is in progress. If the popup is dismissed before
-    // we reach setSession() below, boot() on the next open will find this
-    // flag, wipe any partial session data, and show a clean lock screen.
+    // the background has stored the session, boot() on the next open will find
+    // this flag, wipe any partial session data, and show a clean lock screen.
     await setPendingUnlock(true);
 
     const stored = await store.get(["identity_blob", "ageEncryptedIdentity"]);
@@ -1407,12 +1385,12 @@ async function doUnlock() {
       await store.set({ ageRecipient: derivedRecipient });
 
     await clearFailedAttempts();
-    await setPendingUnlock(false); // unlock succeeded — clear the in-progress marker
-    await setSession(identity);
-    await setSessionRecipient(derivedRecipient);
     _sessionIdentity = identity;
     await store.set({ format_version: 2 });
+    // The background's UNLOCK handler writes identity and contacts key in one
+    // call, so the session is never left with only one of them.
     await bgUnlock(identity, passphrase, { refreshContacts: true });
+    await setPendingUnlock(false);
     document.getElementById("passphrase-input").value = "";
     showMain();
   } catch (e) {
@@ -1585,8 +1563,6 @@ document.getElementById("form-setup").addEventListener("submit", async (e) => {
       globalOn: true,
       format_version: 2,
     });
-    await setSession(identityBlob);
-    await setSessionRecipient(fullRecipient);
     _sessionIdentity = identityBlob;
     _contacts = {};
     _globalOn = true;
@@ -1801,8 +1777,6 @@ document.getElementById("form-import").addEventListener("submit", async (e) => {
       globalOn: true,
       format_version: 2,
     });
-    await setSession(identityBlob);
-    await setSessionRecipient(fullRecipient);
     _sessionIdentity = identityBlob;
     _contacts = {};
     _globalOn = true;
@@ -3857,12 +3831,19 @@ document
           ? await encryptContactsWithKeyB64(contactsJson, newKeyB64)
           : null;
 
-      await store.set({
-        identity_blob: newEnvelopeB64,
-        contactsSaltB64: toB64(newSalt),
-        ...(newContactsEnc ? { contactsEnc: newContactsEnc } : {}),
-        format_version: 2,
+      // The background makes both writes (disk and session key), so closing
+      // the popup cannot leave the old key in use with the new salt.
+      const written = await bgSend({
+        type: "REKEY",
+        data: {
+          identity_blob: newEnvelopeB64,
+          contactsSaltB64: toB64(newSalt),
+          ...(newContactsEnc ? { contactsEnc: newContactsEnc } : {}),
+          format_version: 2,
+        },
+        contactsKeyB64: newKeyB64,
       });
+      if (!written?.ok) throw new Error(written?.error ?? "Not saved");
 
       // Only after the write succeeded: re-prime the background with the new key.
       if (carried) _contacts = carried;
