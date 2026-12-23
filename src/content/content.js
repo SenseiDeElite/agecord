@@ -1726,7 +1726,9 @@
 
   // Discord wraps spoiler attachments in a hashed-class container (spoilerContainer__xxxx)
   // inside the attachment's mosaicItem_ element, around the file card. Match by substring.
-  const NATIVE_SPOILER_SEL = '[class*="spoilerContainer"]';
+  // spoilerContainer_ is shared with the sensitive content cover, so match spoiler-only classes.
+  const NATIVE_SPOILER_SEL =
+    '[class*="hiddenSpoiler"], [class*="spoilerWarning"]';
 
   // True when the sender marked this attachment as a spoiler.
   function isSpoilerAttachment(fileCard) {
